@@ -16,7 +16,7 @@
 
   /* Telugu Fonts */
   --font-mallanna: 'Mallanna', 'Noto Sans Telugu', sans-serif;
-  --font-suravaram: 'Suravaram', 'Noto Sans Telugu', serif;
+  --font-: 'Suravaram', 'Noto Sans Telugu', serif;
   --font-noto-telugu: 'Noto Sans Telugu', sans-serif;
 
   --transition-fast: 0.15s ease;
@@ -31,7 +31,8 @@
 }
 
 /* Light Theme (Default) */
-[data-theme='light'], :root:not([data-theme]) {
+[data-theme='light'],
+:root:not([data-theme]) {
   --bg-app: #f4f6f9;
   --bg-surface: #ffffff;
   --bg-surface-elevated: #ffffff;

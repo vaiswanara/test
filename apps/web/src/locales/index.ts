@@ -320,7 +320,7 @@ export function translatePanchanga(
     }
     parts.push(`${paksha} - ${tithiName}`);
     parts.push(varaName);
-    parts.push(`${nakshatraName} (Pada ${pada})`);
+    parts.push(`${nakshatraName} Nakshatra (Pada ${pada})`);
     parts.push(`${yogaName} Yoga`);
     parts.push(`${karanaName} Karana`);
     return `${parts.join(" * ")} *`;
@@ -390,7 +390,11 @@ export function translatePanchanga(
   }
   parts.push(`${localPaksha} - ${localTithi}`);
   parts.push(localVara);
-  parts.push(`${localNak} (${padaWord} ${pada})`);
+  parts.push(
+    lang === "kn"
+      ? `${localNak} ನಕ್ಷತ್ರ (${padaWord} ${pada})`
+      : `${localNak} నక్షత్రం (${padaWord} ${pada})`
+  );
   parts.push(lang === "kn" ? `${localYoga} ಯೋಗ` : `${localYoga} యోగం`);
   parts.push(lang === "kn" ? `${localKarana} ಕರಣ` : `${localKarana} కరణం`);
   return `${parts.join(" * ")} *`;

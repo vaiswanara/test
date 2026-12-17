@@ -347,7 +347,7 @@ export function calculateVedicCalendarDetails(
   const sunSign = Math.floor((((sunLongitude % 360) + 360) % 360) / 30);
   const isUttarayana = sunSign >= 9 || sunSign <= 2;
   const ayanaName = isUttarayana ? "Uttarayanam" : "Dakshinayanam";
-  const ayanaTelugu = isUttarayana ? "ఉత్తరాయణం" : "దక్షిణాయణం";
+  const ayanaTelugu = isUttarayana ? "ఉత్తరాయనం" : "దక్షిణాయనం";
   const ayanaKannada = isUttarayana ? "ಉತ್ತರಾಯಣ" : "ದಕ್ಷಿಣಾಯನ";
 
   // 3. Rutu: Each pair of lunar months constitutes one Rutu

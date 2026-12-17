@@ -263,7 +263,7 @@
 /* Indic Script Font & Conjunct Shaping Adjustments */
 .print-page[data-lang="te"] {
   line-height: 1.38;
-  font-family: "Suravaram", "Noto Serif Telugu", "Nirmala UI", "Gautami", "Kohinoor Telugu", Georgia, serif;
+  font-family: "Anek Telugu", "Noto Serif Telugu", "Nirmala UI", "Gautami", "Kohinoor Telugu", Georgia, serif;
 }
 
 .print-page[data-lang="kn"] {
