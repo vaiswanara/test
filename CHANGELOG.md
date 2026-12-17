@@ -6,6 +6,10 @@
 
 ## 2026-12-17
 
+### 21:40 IST — [Fixed] Planet ID Mapping Mismatch in Shadbala & Ashtakavarga
+- **Files:** `apps/web/src/engine/panchangam.ts`, `apps/web/tests/coreEngine.test.ts`
+- **Change:** Fixed `computeShadbala` and `computeAshtakavarga` (via shared `toShadbalaPlanetInputs` helper) to match planets by name instead of `planets.rs` numeric IDs (`2=Mercury, 3=Venus, 4=Mars, 5=Jupiter`), which previously swapped Mars, Mercury, Jupiter, and Venus inputs into the WASM Shadbala and Ashtakavarga engines.
+
 ### 08:40 IST — [Added] Export Sandhya Timings (CSV & RFC 5545 ICS) in Sandhya Kala Page
 - **Files:** `apps/web/src/lib/sandhyaExport.ts`, `apps/web/src/components/SandhyaKalaTab.tsx`, `apps/web/src/styles/sankalpaPage.css`, `apps/web/tests/sandhyaExport.test.ts`, `apps/web/package.json`
 - **Change:** Added a compact, client-side Export Sandhya Timings panel to the Sandhya Kala page reusing `calculateNityaKarmaDay` and the active/default location, supporting 30/90/365-day ranges, independent Pratah/Madhyahnika/Sayam selection, English/Kannada/Telugu export titles (with English-only UI), Apple Shortcuts-compatible CSV (`Title,DateTime` with ISO 8601 timezone offsets), and RFC 5545 `.ics` (`text/calendar`) with UTC timestamps, deterministic UIDs, CRLF endings, 75-octet UTF-8 folding, and configurable `VALARM` alerts (0/5/10/15 min).

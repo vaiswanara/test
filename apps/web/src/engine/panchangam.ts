@@ -368,20 +368,25 @@ const SHADBALA_PLANETS_META = [
   { id: 6, name: "Saturn", shortName: "Sa", teluguName: "శని", key: "saturn" as const },
 ];
 
-/** Compute Shadbala (6-fold planetary strengths) for Sun..Saturn */
-export function computeShadbala(
-  jd: number,
-  ascendant: number,
-  planets: PlanetRow[],
-): ShadbalaPlanetRow[] {
-  const planetInputs = SHADBALA_PLANETS_META.map((meta) => {
-    const p = planets.find((x) => x.id === meta.id);
+/** Map PlanetRow list (ephemeris IDs) to Shadbala/Ashtakavarga planet inputs (0=Sun..6=Saturn, Mars=2, Mercury=3, Jupiter=4, Venus=5). */
+function toShadbalaPlanetInputs(planets: PlanetRow[]): Array<{ id: number; longitude: number; speed: number }> {
+  return SHADBALA_PLANETS_META.map((meta) => {
+    const p = planets.find((x) => x.name.toLowerCase() === meta.name.toLowerCase());
     return {
       id: meta.id,
       longitude: p ? p.longitude : 0,
       speed: p ? p.speed : 1.0,
     };
   });
+}
+
+/** Compute Shadbala (6-fold planetary strengths) for Sun..Saturn */
+export function computeShadbala(
+  jd: number,
+  ascendant: number,
+  planets: PlanetRow[],
+): ShadbalaPlanetRow[] {
+  const planetInputs = toShadbalaPlanetInputs(planets);
 
   const profile = engine.calculate_full_shadbala(planetInputs, jd, ascendant);
   try {
@@ -434,14 +439,7 @@ export function computeAshtakavarga(
   ascendant: number,
   planets: PlanetRow[],
 ): AshtakavargaData {
-  const planetInputs = SHADBALA_PLANETS_META.map((meta) => {
-    const p = planets.find((x) => x.id === meta.id);
-    return {
-      id: meta.id,
-      longitude: p ? p.longitude : 0,
-      speed: p ? p.speed : 1.0,
-    };
-  });
+  const planetInputs = toShadbalaPlanetInputs(planets);
 
   // Sarvashtakavarga
   const sav = engine.calculate_ashtakavarga(planetInputs, ascendant);

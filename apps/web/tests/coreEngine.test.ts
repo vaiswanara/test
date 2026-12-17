@@ -86,4 +86,34 @@ describe("e-Jataka Core Jyotish Engine", () => {
     assert.equal(getNaamaAkshara(19, 3)?.label, "Bha | भा");
     assert.equal(getNaamaAkshara(27, 4)?.label, "Chi | ची");
   });
+
+  it("maps planet IDs accurately for Ashtakavarga and Shadbala (1982-02-16 12:15 IST)", () => {
+    const chart = calculateJataka({
+      year: 1982,
+      month: 2,
+      day: 16,
+      hour: 12,
+      minute: 15,
+      second: 0,
+      tzOffsetHours: 5.5,
+      latitude: 13.07,
+      longitude: 78.67,
+      ayanamsha: 1,
+    });
+
+    const sunBav = chart.ashtakavarga.bav.find((b) => b.name === "Sun");
+    const moonBav = chart.ashtakavarga.bav.find((b) => b.name === "Moon");
+    const marsBav = chart.ashtakavarga.bav.find((b) => b.name === "Mars");
+    const mercuryBav = chart.ashtakavarga.bav.find((b) => b.name === "Mercury");
+    const jupiterBav = chart.ashtakavarga.bav.find((b) => b.name === "Jupiter");
+    const saturnBav = chart.ashtakavarga.bav.find((b) => b.name === "Saturn");
+
+    assert.deepEqual(sunBav?.bindus, [4, 4, 5, 4, 4, 5, 5, 2, 5, 1, 3, 6]);
+    assert.deepEqual(moonBav?.bindus, [5, 5, 1, 7, 4, 4, 5, 6, 1, 5, 3, 3]);
+    assert.deepEqual(marsBav?.bindus, [4, 3, 5, 5, 2, 4, 2, 3, 4, 1, 1, 5]);
+    assert.deepEqual(mercuryBav?.bindus, [4, 6, 6, 3, 4, 6, 5, 2, 6, 3, 3, 6]);
+    assert.deepEqual(jupiterBav?.bindus, [4, 6, 4, 3, 4, 6, 6, 6, 4, 4, 5, 4]);
+    assert.deepEqual(saturnBav?.bindus, [1, 2, 3, 3, 5, 4, 2, 5, 3, 3, 5, 3]);
+    assert.equal(chart.ashtakavarga.sarvashtakavarga.total, 337);
+  });
 });
