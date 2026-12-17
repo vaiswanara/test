@@ -281,8 +281,23 @@ export function translateGender(gender: string, lang: PrintLanguage = "en"): str
   return loc.profile.other;
 }
 
+export interface PanchangaCalendarNames {
+  samvatsaraName: string;
+  samvatsaraTelugu: string;
+  samvatsaraKannada: string;
+  ayanaName: string;
+  ayanaTelugu: string;
+  ayanaKannada: string;
+  rutuName: string;
+  rutuTelugu: string;
+  rutuKannada: string;
+  masaName: string;
+  masaTelugu: string;
+  masaKannada: string;
+}
+
 /**
- * Translates full Panchanga string components into local language.
+ * Translates full Panchanga string components into traditional layout in local language.
  */
 export function translatePanchanga(
   tithiName: string,
@@ -292,10 +307,23 @@ export function translatePanchanga(
   pada: number,
   yogaName: string,
   karanaName: string,
-  lang: PrintLanguage = "en"
+  lang: PrintLanguage = "en",
+  calendar?: PanchangaCalendarNames
 ): string {
   if (lang === "en") {
-    return `${tithiName} (${paksha}) · ${varaName} · ${nakshatraName} (Pada ${pada}) · ${yogaName} · ${karanaName}`;
+    const parts: string[] = [];
+    if (calendar) {
+      parts.push(`Sri ${calendar.samvatsaraName} Nama Samvatsara`);
+      parts.push(calendar.ayanaName);
+      parts.push(calendar.rutuName);
+      parts.push(`${calendar.masaName} Masa`);
+    }
+    parts.push(`${paksha} - ${tithiName}`);
+    parts.push(varaName);
+    parts.push(`${nakshatraName} (Pada ${pada})`);
+    parts.push(`${yogaName} Yoga`);
+    parts.push(`${karanaName} Karana`);
+    return `${parts.join(" * ")} *`;
   }
 
   const loc = getLocale(lang);
@@ -346,5 +374,24 @@ export function translatePanchanga(
   const localKarana = kIdx !== -1 ? loc.karanas[kIdx] : karanaName;
 
   const padaWord = loc.profile.pada;
-  return `${localTithi} (${localPaksha}) · ${localVara} · ${localNak} (${padaWord} ${pada}) · ${localYoga} · ${localKarana}`;
+  const parts: string[] = [];
+  if (calendar) {
+    if (lang === "kn") {
+      parts.push(`ಶ್ರೀ ${calendar.samvatsaraKannada} ನಾಮ ಸಂವತ್ಸರ`);
+      parts.push(calendar.ayanaKannada);
+      parts.push(calendar.rutuKannada);
+      parts.push(`${calendar.masaKannada} ಮಾಸ`);
+    } else if (lang === "te") {
+      parts.push(`శ్రీ ${calendar.samvatsaraTelugu} నామ సంవత్సర`);
+      parts.push(calendar.ayanaTelugu);
+      parts.push(calendar.rutuTelugu);
+      parts.push(`${calendar.masaTelugu} మాస`);
+    }
+  }
+  parts.push(`${localPaksha} - ${localTithi}`);
+  parts.push(localVara);
+  parts.push(`${localNak} (${padaWord} ${pada})`);
+  parts.push(lang === "kn" ? `${localYoga} ಯೋಗ` : `${localYoga} యోగం`);
+  parts.push(lang === "kn" ? `${localKarana} ಕರಣ` : `${localKarana} కరణం`);
+  return `${parts.join(" * ")} *`;
 }

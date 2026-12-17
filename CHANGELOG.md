@@ -6,6 +6,10 @@
 
 ## 2026-12-17
 
+### 21:55 IST — [Modified] Traditional Panchanga Layout in Jataka Print Report
+- **Files:** `apps/web/src/locales/index.ts`, `apps/web/src/components/JatakaPrintModal.tsx`
+- **Change:** Expanded `translatePanchanga` and `JatakaPrintModal` to compute and display birth Samvatsara, Ayana, Rutu, and Lunar Masa via `calculateVedicCalendarDetails`, formatting the print Panchanga line in the traditional `*`-separated style across English, Telugu, and Kannada (`Samvatsara * Ayana * Rutu * Masa * Paksha - Tithi * Vara * Nakshatra (Pada) * Yoga * Karana *`).
+
 ### 21:40 IST — [Fixed] Planet ID Mapping Mismatch in Shadbala & Ashtakavarga
 - **Files:** `apps/web/src/engine/panchangam.ts`, `apps/web/tests/coreEngine.test.ts`
 - **Change:** Fixed `computeShadbala` and `computeAshtakavarga` (via shared `toShadbalaPlanetInputs` helper) to match planets by name instead of `planets.rs` numeric IDs (`2=Mercury, 3=Venus, 4=Mars, 5=Jupiter`), which previously swapped Mars, Mercury, Jupiter, and Venus inputs into the WASM Shadbala and Ashtakavarga engines.

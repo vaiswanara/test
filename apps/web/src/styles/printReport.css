@@ -287,8 +287,8 @@
 .print-page[data-lang="kn"] .print-matching-planet-tag,
 .print-page[data-lang="te"] .print-planet-tag,
 .print-page[data-lang="kn"] .print-planet-tag {
-  font-size: 11px;
-  line-height: 1.1;
+  font-size: 15.5px;
+  line-height: 1.15;
   padding: 1px 3px;
 }
 
@@ -398,6 +398,15 @@
   flex-direction: column;
 }
 
+.print-chart-ayanamsha {
+  font-size: 9.5px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #333333;
+  line-height: 1.2;
+}
+
 .print-kundali-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -488,7 +497,7 @@
 }
 
 .print-kundali-center-title {
-  font-size: 13px;
+  font-size: 18px;
   font-weight: 800;
   color: #000000;
   text-transform: uppercase;
@@ -498,10 +507,10 @@
 }
 
 .print-kundali-center-sub {
-  font-size: 10.5px;
+  font-size: 14.5px;
   font-weight: 600;
   color: #333333;
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
 /* --------------------------------------------------------------------------
@@ -516,6 +525,13 @@
   border-bottom: 1.2px solid #000000;
   padding-bottom: 2px;
   color: #000000;
+}
+
+.print-section-header.has-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
 }
 
 .print-table {

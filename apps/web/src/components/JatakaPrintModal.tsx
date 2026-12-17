@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import PrintReportPreview from "./PrintReportPreview";
 import { type JatakaCalculationResult } from "../lib/jataka";
-import { AYANAMSHAS } from "../engine/panchangam";
+import { AYANAMSHAS, type PanchangSnapshot } from "../engine/panchangam";
+import { calculateVedicCalendarDetails } from "../lib/panchangaMath";
 import { displayBirthDate } from "../lib/profiles";
 import {
   type PrintLanguage,
@@ -113,8 +114,52 @@ export default function JatakaPrintModal({
   const ayanamshaLabel =
     AYANAMSHAS.find((a) => a.value === result.ayanamshaMode)?.label ?? "Lahiri (Chitrapaksha)";
 
-  // Format Panchanga at birth
+  // Format Panchanga at birth (Traditional Layout: Samvatsara * Ayana * Rutu * Masa * Paksha - Tithi * Vara * Nakshatra * Yoga * Karana *)
   const p = result.birthPanchanga;
+  let calendarNames:
+    | {
+        samvatsaraName: string;
+        samvatsaraTelugu: string;
+        samvatsaraKannada: string;
+        ayanaName: string;
+        ayanaTelugu: string;
+        ayanaKannada: string;
+        rutuName: string;
+        rutuTelugu: string;
+        rutuKannada: string;
+        masaName: string;
+        masaTelugu: string;
+        masaKannada: string;
+      }
+    | undefined;
+  try {
+    const [yStr, mStr, dStr] = dateStr.split("-");
+    const gYear = Number(yStr) || result.birthTimeUtc.getUTCFullYear();
+    const gMonth = Number(mStr) || result.birthTimeUtc.getUTCMonth() + 1;
+    const gDay = Number(dStr) || result.birthTimeUtc.getUTCDate();
+    const snap = {
+      sunrise: result.birthTimeUtc.getTime(),
+      planets: result.planets.map((pl) => ({ name: pl.name, longitude: pl.fullLongitude })),
+    } as unknown as PanchangSnapshot;
+    const vedicCal = calculateVedicCalendarDetails(snap, gYear, gMonth, gDay, result.ayanamshaMode);
+    calendarNames = {
+      samvatsaraName: vedicCal.samvatsara.name,
+      samvatsaraTelugu: vedicCal.samvatsara.teluguName,
+      samvatsaraKannada: vedicCal.samvatsara.kannadaName,
+      ayanaName: vedicCal.ayana.name,
+      ayanaTelugu: vedicCal.ayana.teluguName,
+      ayanaKannada: vedicCal.ayana.kannadaName,
+      rutuName: vedicCal.rutu.name,
+      rutuTelugu: vedicCal.rutu.teluguName,
+      rutuKannada: vedicCal.rutu.kannadaName,
+      masaName: vedicCal.masa.name,
+      masaTelugu: vedicCal.masa.teluguName,
+      masaKannada: vedicCal.masa.kannadaName,
+    };
+  } catch {
+    calendarNames = undefined;
+  }
+
   const panchangaStr = translatePanchanga(
     p.tithi.name,
     p.tithi.paksha,
@@ -123,7 +168,8 @@ export default function JatakaPrintModal({
     p.nakshatra.pada,
     p.yoga.name,
     p.karana.name,
-    lang
+    lang,
+    calendarNames
   );
 
   const formatStatus = (isRetrograde: boolean, isCombust: boolean, isLagna: boolean = false) => {
@@ -213,11 +259,6 @@ export default function JatakaPrintModal({
                   <strong>{loc.profile.panchanga}:</strong> {panchangaStr}
                 </div>
               </div>
-              <div className="print-info-row">
-                <div className="print-info-item">
-                  <strong>{loc.profile.ayanamsha}:</strong> {ayanamshaLabel}
-                </div>
-              </div>
             </section>
 
             {/* Dual South Indian Charts: D1 Rasi & D9 Navamsha */}
@@ -292,7 +333,12 @@ export default function JatakaPrintModal({
             </div>
 
             {/* Planetary Positions Table */}
-            <div className="print-section-header">{loc.planetaryPositions.sectionHeader}</div>
+            <div className="print-section-header has-meta">
+              <span>{loc.planetaryPositions.sectionHeader}</span>
+              <span className="print-chart-ayanamsha">
+                <strong>{loc.profile.ayanamsha}:</strong> {ayanamshaLabel}
+              </span>
+            </div>
             <table className="print-table">
               <thead>
                 <tr>
