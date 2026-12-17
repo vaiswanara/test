@@ -100,7 +100,7 @@ export const knLocale: TranslationSchema = {
 
   dasha: {
     balanceAtBirth: (lord: string, y: number, m: number, d: number) =>
-      `ಜನನ ಕಾಲದ ದಶಾ ಶೇಷ: ${lord} ದಶಾ — ${y}ವ. ${m}ತಿ. ${d}ದಿ.`,
+      `ಜನನ ಕಾಲದ ದಶಾ ಶೇಷ: ${lord} ದಶಾ — ${y} ವರ್ಷಗಳು ${m} ತಿಂಗಳುಗಳು ${d} ದಿನಗಳು`,
     endsPrefix: "ಮುಕ್ತಾಯ",
   },
 

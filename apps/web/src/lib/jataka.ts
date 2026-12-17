@@ -147,6 +147,13 @@ export interface JatakaCalculationResult {
   ashtakavarga: AshtakavargaData;
 }
 
+/** Rahu and Ketu are always retrograde by nature, so UI/print omit the redundant "R" marker for them. */
+export function shouldShowRetrograde(planetName: string, isRetrograde: boolean): boolean {
+  if (!isRetrograde) return false;
+  const lower = planetName.trim().toLowerCase();
+  return lower !== "rahu" && lower !== "ketu";
+}
+
 /** Format angle to degree and minutes (no seconds) e.g. "1° 15'" */
 export function formatDegreeMinutes(deg: number): string {
   const norm = ((deg % 360) + 360) % 360;

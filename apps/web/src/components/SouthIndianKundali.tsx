@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, type ReactNode } from "react";
-import { type RashiChartPosition } from "../lib/jataka";
+import { type RashiChartPosition, shouldShowRetrograde } from "../lib/jataka";
 import { formatPlanetShortName, formatPlanetName } from "../lib/settings";
 
 export interface ChartDropdownOption {
@@ -251,16 +251,17 @@ export default function SouthIndianKundali({
                   const shortName = getPlanetShortName?.(occ.name) ?? (isLagna ? "La" : formatPlanetShortName(occ.name));
                   const fullName = getPlanetName?.(occ.name) ?? (isLagna ? "Lagna" : formatPlanetName(occ.name));
                   const degree = occ.degInRasi === undefined ? "" : `${Math.floor(occ.degInRasi)}°`;
+                  const showRetro = shouldShowRetrograde(occ.name, Boolean(occ.isRetrograde));
 
                   return (
                     <div
                       key={`${occ.name}-${idx}`}
                       className={["planet-chip", isLagna && "chip-lagna", getPlanetClassName?.(occ.name)].filter(Boolean).join(" ")}
-                      title={`${fullName}${degree ? ` ${degree}` : ""}${occ.isRetrograde ? " (Retrograde)" : ""}${occ.isCombust ? " (Combust)" : ""}`}
+                      title={`${fullName}${degree ? ` ${degree}` : ""}${showRetro ? " (Retrograde)" : ""}${occ.isCombust ? " (Combust)" : ""}`}
                     >
                       <span className="chip-name">
                         {shortName}
-                        {occ.isRetrograde && <sup className="status-sup">R</sup>}
+                        {showRetro && <sup className="status-sup">R</sup>}
                         {occ.isCombust && <sub className="status-sub">C</sub>}
                       </span>
                       {showDegrees && degree && <span className="chip-deg">{degree}</span>}

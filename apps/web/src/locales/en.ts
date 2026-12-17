@@ -29,7 +29,7 @@ export const enLocale: TranslationSchema = {
   },
 
   footer: {
-    systemTitle: "e-Jataka · Vedic Astrology System",
+    systemTitle: "e-Jataka 2.0 · WebApp",
     educationalDisclaimer: "This application is purely for Educational Purposes Only – Not for Commercial Use.",
     pageOf: (curr: number, total: number) => `Page ${curr} of ${total}`,
   },
@@ -100,7 +100,7 @@ export const enLocale: TranslationSchema = {
 
   dasha: {
     balanceAtBirth: (lord: string, y: number, m: number, d: number) =>
-      `Dasha Balance at Birth: ${lord} — ${y}y ${m}m ${d}d`,
+      `Dasha Balance at Birth: ${lord} — ${y} Years ${m} Months ${d} Days`,
     endsPrefix: "Ends",
   },
 

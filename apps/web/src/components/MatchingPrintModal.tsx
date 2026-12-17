@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import PrintReportPreview from "./PrintReportPreview";
-import { type DetailedPlanetPosition } from "../lib/jataka";
+import { type DetailedPlanetPosition, shouldShowRetrograde } from "../lib/jataka";
 import { type AshtakutaCalculation } from "../lib/ashtakuta";
 import { displayBirthDate } from "../lib/profiles";
 import {
@@ -332,11 +332,12 @@ export default function MatchingPrintModal({
                         className={`print-kundali-cell ${isLagna ? "is-lagna" : ""}`}
                         style={{ gridRow: cell.row, gridColumn: cell.col }}
                       >
-                        <div className="print-cell-planets">
+                        <div className={`print-cell-planets ${occupants.length >= 4 ? "is-crowded" : ""}`}>
                           {occupants.map((occ, idx) => (
                             <span key={idx} className="print-matching-planet-tag">
                               {translatePlanetShort(occ.name, lang)}
-                              {occ.isRetrograde && <sup>R</sup>}
+                              {shouldShowRetrograde(occ.name, Boolean(occ.isRetrograde)) && <sup>R</sup>}
+                              {occ.isCombust && <sub>c</sub>}
                             </span>
                           ))}
                         </div>
@@ -362,11 +363,12 @@ export default function MatchingPrintModal({
                         className={`print-kundali-cell ${isLagna ? "is-lagna" : ""}`}
                         style={{ gridRow: cell.row, gridColumn: cell.col }}
                       >
-                        <div className="print-cell-planets">
+                        <div className={`print-cell-planets ${occupants.length >= 4 ? "is-crowded" : ""}`}>
                           {occupants.map((occ, idx) => (
                             <span key={idx} className="print-matching-planet-tag">
                               {translatePlanetShort(occ.name, lang)}
-                              {occ.isRetrograde && <sup>R</sup>}
+                              {shouldShowRetrograde(occ.name, Boolean(occ.isRetrograde)) && <sup>R</sup>}
+                              {occ.isCombust && <sub>c</sub>}
                             </span>
                           ))}
                         </div>
@@ -398,11 +400,12 @@ export default function MatchingPrintModal({
                         className={`print-kundali-cell ${isLagna ? "is-lagna" : ""}`}
                         style={{ gridRow: cell.row, gridColumn: cell.col }}
                       >
-                        <div className="print-cell-planets">
+                        <div className={`print-cell-planets ${occupants.length >= 4 ? "is-crowded" : ""}`}>
                           {occupants.map((occ, idx) => (
                             <span key={idx} className="print-matching-planet-tag">
                               {translatePlanetShort(occ.name, lang)}
-                              {occ.isRetrograde && <sup>R</sup>}
+                              {shouldShowRetrograde(occ.name, Boolean(occ.isRetrograde)) && <sup>R</sup>}
+                              {occ.isCombust && <sub>c</sub>}
                             </span>
                           ))}
                         </div>
@@ -428,11 +431,12 @@ export default function MatchingPrintModal({
                         className={`print-kundali-cell ${isLagna ? "is-lagna" : ""}`}
                         style={{ gridRow: cell.row, gridColumn: cell.col }}
                       >
-                        <div className="print-cell-planets">
+                        <div className={`print-cell-planets ${occupants.length >= 4 ? "is-crowded" : ""}`}>
                           {occupants.map((occ, idx) => (
                             <span key={idx} className="print-matching-planet-tag">
                               {translatePlanetShort(occ.name, lang)}
-                              {occ.isRetrograde && <sup>R</sup>}
+                              {shouldShowRetrograde(occ.name, Boolean(occ.isRetrograde)) && <sup>R</sup>}
+                              {occ.isCombust && <sub>c</sub>}
                             </span>
                           ))}
                         </div>

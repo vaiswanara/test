@@ -100,7 +100,7 @@ export const teLocale: TranslationSchema = {
 
   dasha: {
     balanceAtBirth: (lord: string, y: number, m: number, d: number) =>
-      `జన్మకాల దశా శేషం: ${lord} దశ — ${y} సం. ${m} నె. ${d} రో.`,
+      `జన్మకాల దశా శేషం: ${lord} దశ — ${y} సంవత్సరాలు ${m} నెలలు ${d} రోజులు`,
     endsPrefix: "ముగింపు",
   },
 

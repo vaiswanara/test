@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { type DetailedPlanetPosition } from "../lib/jataka";
+import { type DetailedPlanetPosition, shouldShowRetrograde } from "../lib/jataka";
 import { formatPlanetShortName, formatPlanetName } from "../lib/settings";
 import MobilePlanetCard from "./MobilePlanetCard";
 
@@ -62,7 +62,7 @@ export default function PlanetaryPositionsTable({
             { label: "Rashi", value: row.rasiName },
             { label: "Degrees in Sign", value: row.degMin },
             { label: "Nakshatra", value: row.nakshatraPada },
-            ...(row.isRetrograde ? [{ label: "Motion", value: "Retrograde" }] : []),
+            ...(shouldShowRetrograde(row.name, row.isRetrograde) ? [{ label: "Motion", value: "Retrograde" }] : []),
             ...(row.isCombust ? [{ label: "Combustion", value: "Combust" }] : []),
           ]}
         />
@@ -87,7 +87,7 @@ export default function PlanetaryPositionsTable({
                       <span className={`planet-bullet ${isLagna ? "bullet-asc" : ""}`} />
                       <strong className="planet-short-label">
                         {shortName}
-                        {row.isRetrograde && <sup className="status-sup">R</sup>}
+                        {shouldShowRetrograde(row.name, row.isRetrograde) && <sup className="status-sup">R</sup>}
                         {row.isCombust && <sub className="status-sub">C</sub>}
                       </strong>
                     </td>

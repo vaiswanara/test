@@ -6,10 +6,6 @@
 
 ## 2026-12-17
 
-### 22:16 IST — [Modified] Added Nakshatra Label to Traditional Panchanga Line
-- **Files:** `apps/web/src/locales/index.ts`
-- **Change:** Updated `translatePanchanga` to include `Nakshatra` / `నక్షత్రం` / `ನಕ್ಷತ್ರ` after the nakshatra name (`Hasta Nakshatra (Pada 1)`) for consistency with Yoga and Karana suffixes.
-
 ### 21:55 IST — [Modified] Traditional Panchanga Layout in Jataka Print Report
 - **Files:** `apps/web/src/locales/index.ts`, `apps/web/src/components/JatakaPrintModal.tsx`
 - **Change:** Expanded `translatePanchanga` and `JatakaPrintModal` to compute and display birth Samvatsara, Ayana, Rutu, and Lunar Masa via `calculateVedicCalendarDetails`, formatting the print Panchanga line in the traditional `*`-separated style across English, Telugu, and Kannada (`Samvatsara * Ayana * Rutu * Masa * Paksha - Tithi * Vara * Nakshatra (Pada) * Yoga * Karana *`).

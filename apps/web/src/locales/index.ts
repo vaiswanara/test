@@ -296,10 +296,15 @@ export interface PanchangaCalendarNames {
   masaKannada: string;
 }
 
+export interface TranslatedPanchangaLines {
+  calendarLine: string;
+  angaLine: string;
+}
+
 /**
- * Translates full Panchanga string components into traditional layout in local language.
+ * Translates full Panchanga string components into traditional two-line layout in local language.
  */
-export function translatePanchanga(
+export function translatePanchangaLines(
   tithiName: string,
   paksha: string,
   varaName: string,
@@ -309,21 +314,26 @@ export function translatePanchanga(
   karanaName: string,
   lang: PrintLanguage = "en",
   calendar?: PanchangaCalendarNames
-): string {
+): TranslatedPanchangaLines {
   if (lang === "en") {
-    const parts: string[] = [];
+    const calParts: string[] = [];
     if (calendar) {
-      parts.push(`Sri ${calendar.samvatsaraName} Nama Samvatsara`);
-      parts.push(calendar.ayanaName);
-      parts.push(calendar.rutuName);
-      parts.push(`${calendar.masaName} Masa`);
+      calParts.push(`Sri ${calendar.samvatsaraName} Nama Samvatsara`);
+      calParts.push(calendar.ayanaName);
+      calParts.push(calendar.rutuName);
+      calParts.push(`${calendar.masaName} Masa`);
     }
-    parts.push(`${paksha} - ${tithiName}`);
-    parts.push(varaName);
-    parts.push(`${nakshatraName} Nakshatra (Pada ${pada})`);
-    parts.push(`${yogaName} Yoga`);
-    parts.push(`${karanaName} Karana`);
-    return `${parts.join(" * ")} *`;
+    const angaParts = [
+      `${paksha} - ${tithiName}`,
+      varaName,
+      `${nakshatraName} Nakshatra (Pada ${pada})`,
+      `${yogaName} Yoga`,
+      `${karanaName} Karana`,
+    ];
+    return {
+      calendarLine: calParts.join(", "),
+      angaLine: angaParts.join(", "),
+    };
   }
 
   const loc = getLocale(lang);
@@ -374,28 +384,48 @@ export function translatePanchanga(
   const localKarana = kIdx !== -1 ? loc.karanas[kIdx] : karanaName;
 
   const padaWord = loc.profile.pada;
-  const parts: string[] = [];
+  const calParts: string[] = [];
   if (calendar) {
     if (lang === "kn") {
-      parts.push(`ಶ್ರೀ ${calendar.samvatsaraKannada} ನಾಮ ಸಂವತ್ಸರ`);
-      parts.push(calendar.ayanaKannada);
-      parts.push(calendar.rutuKannada);
-      parts.push(`${calendar.masaKannada} ಮಾಸ`);
+      calParts.push(`ಶ್ರೀ ${calendar.samvatsaraKannada} ನಾಮ ಸಂವತ್ಸರ`);
+      calParts.push(calendar.ayanaKannada);
+      calParts.push(calendar.rutuKannada);
+      calParts.push(`${calendar.masaKannada} ಮಾಸ`);
     } else if (lang === "te") {
-      parts.push(`శ్రీ ${calendar.samvatsaraTelugu} నామ సంవత్సర`);
-      parts.push(calendar.ayanaTelugu);
-      parts.push(calendar.rutuTelugu);
-      parts.push(`${calendar.masaTelugu} మాస`);
+      calParts.push(`శ్రీ ${calendar.samvatsaraTelugu} నామ సంవత్సర`);
+      calParts.push(calendar.ayanaTelugu);
+      calParts.push(calendar.rutuTelugu);
+      calParts.push(`${calendar.masaTelugu} మాస`);
     }
   }
-  parts.push(`${localPaksha} - ${localTithi}`);
-  parts.push(localVara);
-  parts.push(
+  const angaParts = [
+    `${localPaksha} - ${localTithi}`,
+    localVara,
     lang === "kn"
       ? `${localNak} ನಕ್ಷತ್ರ (${padaWord} ${pada})`
-      : `${localNak} నక్షత్రం (${padaWord} ${pada})`
+      : `${localNak} నక్షత్రం (${padaWord} ${pada})`,
+    lang === "kn" ? `${localYoga} ಯೋಗ` : `${localYoga} యోగం`,
+    lang === "kn" ? `${localKarana} ಕರಣ` : `${localKarana} కరణం`,
+  ];
+  return {
+    calendarLine: calParts.join(", "),
+    angaLine: angaParts.join(", "),
+  };
+}
+
+export function translatePanchanga(
+  tithiName: string,
+  paksha: string,
+  varaName: string,
+  nakshatraName: string,
+  pada: number,
+  yogaName: string,
+  karanaName: string,
+  lang: PrintLanguage = "en",
+  calendar?: PanchangaCalendarNames
+): string {
+  const { calendarLine, angaLine } = translatePanchangaLines(
+    tithiName, paksha, varaName, nakshatraName, pada, yogaName, karanaName, lang, calendar
   );
-  parts.push(lang === "kn" ? `${localYoga} ಯೋಗ` : `${localYoga} యోగం`);
-  parts.push(lang === "kn" ? `${localKarana} ಕರಣ` : `${localKarana} కరణం`);
-  return `${parts.join(" * ")} *`;
+  return calendarLine ? `${calendarLine}, ${angaLine}` : angaLine;
 }
