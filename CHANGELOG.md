@@ -4,6 +4,12 @@
 
 ---
 
+## 2026-12-20
+
+### 08:33 IST — [Added] Project AI & Git Versioning Guide (`AGENTS.md`)
+- **Files:** `AGENTS.md`
+- **Change:** Added `AGENTS.md` in the repository root defining a safe, layman-friendly Git workflow (feature branches, clean save-point commits, version tags, and non-destructive rules), verification commands, and changelog requirements for AI agents.
+
 ## 2026-12-17
 
 ### 21:55 IST — [Modified] Traditional Panchanga Layout in Jataka Print Report
