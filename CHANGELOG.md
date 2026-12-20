@@ -6,6 +6,14 @@
 
 ## 2026-12-20
 
+### 09:17 IST — [Modified] Add Optional Custom Destination Prompt to `backup.bat`
+- **Files:** `backup.bat`
+- **Change:** Updated `backup.bat` to prompt for an optional custom backup folder path at runtime while defaulting to `..\e-Jataka-Backups` when pressing Enter.
+
+### 09:10 IST — [Added] One-Click Local Project Backup Script (`backup.bat`)
+- **Files:** `backup.bat`
+- **Change:** Added `backup.bat` in the repository root to create timestamped local backups in `..\e-Jataka-Backups\e-Jataka_<timestamp>` (preserving `.git` history while skipping rebuildable caches `node_modules`, `target`, `dist`, and `.vite`).
+
 ### 09:03 IST — [Modified] Expand `AGENTS.md` with Governance, Jyotisha & Local-First Rules
 - **Files:** `AGENTS.md`
 - **Change:** Integrated main branch protection, Jyotisha authenticity safeguards, semantic version/tag synchronization, local-first & backup policies, strict QA rules, owner/agent role split, anti-loop `VERSION_LOG.md` guidelines, and a 9-point Telugu completion report template into `AGENTS.md`.
