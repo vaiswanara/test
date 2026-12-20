@@ -14,6 +14,10 @@
 
 ## 2026-12-20
 
+### 22:30 IST — SAVE (`commit`): `Polish Daily Panchanga single-row controls and uniform layout`
+- **బ్రాంచ్ / ఐడీ:** `fix/sankalpa-realtime-panchanga`
+- **ఏం జరిగింది & ఎందుకు:** Daily Panchanga లో Date మరియు Time ఫీల్డ్స్, బటన్లు అన్నీ ఒకే వరుసలో (Center alignment తో) అందంగా కనిపించేలా చేశాము. అలాగే Panchanga Details లో అనవసర ఖాళీలను తగ్గించి, ప్రతి అంగం + ముగింపు సమయం ఒకే లైన్‌లో, వరుసల మధ్య సన్నని విభజన రేఖతో (separator) ప్రొఫెషనల్‌గా కనిపించేలా CSS ను మెరుగుపరిచాము.
+
 ### 22:22 IST — SAVE (`commit`): `Show same-day follow-up Tithi, Nakshatra, Yoga, Karana with end times in Daily Panchanga`
 - **బ్రాంచ్ / ఐడీ:** `fix/sankalpa-realtime-panchanga`
 - **ఏం జరిగింది & ఎందుకు:** Daily Panchanga లోని Panchanga Details విభాగంలో సూర్యోదయ తిథి, నక్షత్రం, యోగం, కరణం అదే రోజు మారితే, వాటి తరువాతి అంగాలను (ముగింపు సమయాలతో సహా) అదే వరుస alignment తో క్రింది లైన్‌లో చూపించేలా `computeSameDayTransitions` మరియు UI మార్పులను జతచేశాము.

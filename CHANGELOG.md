@@ -6,6 +6,10 @@
 
 ## 2026-12-20
 
+### 22:30 IST — [Modified] Compact Single-Row Controls & Uniform Panchanga Details Layout
+- **Files:** `apps/web/src/styles/dailyPanchanga.css`
+- **Change:** Refined `DailyPanchangaPage` controls into a single responsive row with centered date/time inputs and compact buttons, tightened label/value gaps and card padding in Panchanga Details, added crisp thin row separators, and prevented end-time wrapping (`white-space: nowrap`) so each entry stays on a clean single line.
+
 ### 22:22 IST — [Added] Same-Day Next Panchanga Transitions in Daily Panchanga Details
 - **Files:** `apps/web/src/engine/panchangam.ts`, `apps/web/src/components/DailyPanchangaPage.tsx`, `apps/web/src/styles/dailyPanchanga.css`
 - **Change:** Added `computeSameDayTransitions` in `panchangam.ts` and updated `DailyPanchangaPage` to display follow-up Tithi, Nakshatra, Yoga, and Karana transitions (with end times) aligned directly below the Sunrise entry whenever a transition occurs on the same calendar date.

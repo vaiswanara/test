@@ -51,28 +51,29 @@
 .controls-row {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.65rem;
+  flex-wrap: nowrap;
+  gap: 0.35rem;
 }
 
 .date-navigator-group {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  flex: 1;
+  gap: 0.28rem;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .btn-date-nav {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 30px;
+  height: 34px;
   background: var(--bg-input, #f8fafc);
   border: 1px solid var(--border-color, #cbd5e1);
-  border-radius: 10px;
+  border-radius: 8px;
   color: var(--text-primary, #334155);
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.16s ease;
@@ -92,24 +93,27 @@
 
 .control-input-group {
   flex: 1;
+  min-width: 0;
 }
 
 .time-input-group {
   flex: 0 0 auto;
-  width: 132px;
+  width: 96px;
 }
 
 .date-input,
 .time-input {
   width: 100%;
-  padding: 0.65rem 0.75rem;
-  font-size: 0.95rem;
+  height: 34px;
+  padding: 0.38rem 0.35rem;
+  font-size: 0.85rem;
   font-weight: 600;
   font-family: inherit;
+  text-align: center;
   color: var(--text-primary, #1e293b);
   background: var(--bg-input, #f8fafc);
   border: 1px solid var(--border-color, #cbd5e1);
-  border-radius: 10px;
+  border-radius: 8px;
   outline: none;
   box-sizing: border-box;
   transition: border-color 0.2s, box-shadow 0.2s;
@@ -126,13 +130,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   background: transparent;
   border: none;
   border-radius: 50%;
   color: inherit;
-  font-size: 1.4rem;
+  font-size: 1.2rem;
   cursor: pointer;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease;
   box-shadow: none;
@@ -197,8 +201,8 @@
 .inauspicious-card-section {
   background: var(--bg-surface, #ffffff);
   border: 1px solid var(--border-color, #e2e8f0);
-  border-radius: 18px;
-  padding: 1.15rem 1.35rem;
+  border-radius: 16px;
+  padding: 0.9rem 0.95rem;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
 }
 
@@ -271,10 +275,11 @@
 .panchanga-row {
   display: flex;
   align-items: baseline;
-  padding: 0.6rem 0;
-  border-bottom: 1px dashed var(--border-subtle, #f1f5f9);
-  font-size: 0.96rem;
-  line-height: 1.5;
+  gap: 0.5rem;
+  padding: 0.48rem 0;
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
+  font-size: 0.92rem;
+  line-height: 1.4;
 }
 
 .panchanga-row:last-of-type {
@@ -283,10 +288,10 @@
 
 /* Red Bold Labels as explicitly requested by user */
 .panchanga-label {
-  font-size: 0.96rem;
+  font-size: 0.88rem;
   font-weight: 700;
   color: #dc2626; /* Clean Crimson Red */
-  min-width: 122px;
+  min-width: 82px;
   flex-shrink: 0;
 }
 
@@ -296,13 +301,18 @@
 
 .panchanga-value {
   color: var(--text-primary, #0f172a);
-  font-size: 0.98rem;
+  font-size: 0.90rem;
   flex: 1;
+  min-width: 0;
   word-break: break-word;
 }
 
 .panchanga-value-line {
-  line-height: 1.45;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.35rem;
+  line-height: 1.4;
 }
 
 .panchanga-next-line {
@@ -311,6 +321,7 @@
 
 .panchanga-name {
   font-weight: 700;
+  font-size: 0.90rem;
   color: #1d4ed8; /* Beautiful Royal Sapphire Blue */
 }
 
@@ -319,9 +330,56 @@
 }
 
 .panchanga-end-time {
-  font-size: 0.88rem;
+  font-size: 0.80rem;
   font-weight: 500;
   color: #64748b;
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .controls-row {
+    gap: 0.25rem;
+  }
+
+  .date-navigator-group {
+    gap: 0.2rem;
+  }
+
+  .btn-date-nav {
+    width: 26px;
+    height: 32px;
+    font-size: 0.9rem;
+  }
+
+  .time-input-group {
+    width: 84px;
+  }
+
+  .date-input,
+  .time-input {
+    height: 32px;
+    padding: 0.3rem 0.2rem;
+    font-size: 0.78rem;
+  }
+
+  .refresh-now-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 1.05rem;
+  }
+
+  .panchanga-label {
+    min-width: 76px;
+    font-size: 0.84rem;
+  }
+
+  .panchanga-name {
+    font-size: 0.85rem;
+  }
+
+  .panchanga-end-time {
+    font-size: 0.75rem;
+  }
 }
 
 [data-theme="dark"] .panchanga-end-time {
