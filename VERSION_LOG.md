@@ -14,6 +14,10 @@
 
 ## 2026-12-20
 
+### 22:36 IST — SAVE (`commit`): `Add mobile single-column and desktop matrix card views to Daily Panchanga`
+- **బ్రాంచ్ / ఐడీ:** `fix/sankalpa-realtime-panchanga`
+- **ఏం జరిగింది & ఎందుకు:** Daily Panchanga లో నక్షత్ర పాదం (`- 2`) తీసివేసి, మొబైల్‌లో శుభ్రమైన సింగిల్-కాలమ్ (లేబుల్ పైన, విలువలు క్రింద; Vaara/Sunrise/Sunset ఒకే లైన్‌లో) మరియు డెస్క్‌టాప్‌లో ప్రతి పంచాంగ అంశాన్ని అందమైన Matrix కార్డులుగా చూపించేలా మార్పులు చేసి సేవ్ చేశాము. Strength లో `Next stable ...` తేదీ కూడా ఒకే లైన్‌లో వచ్చేలా చేశాము.
+
 ### 22:30 IST — SAVE (`commit`): `Polish Daily Panchanga single-row controls and uniform layout`
 - **బ్రాంచ్ / ఐడీ:** `fix/sankalpa-realtime-panchanga`
 - **ఏం జరిగింది & ఎందుకు:** Daily Panchanga లో Date మరియు Time ఫీల్డ్స్, బటన్లు అన్నీ ఒకే వరుసలో (Center alignment తో) అందంగా కనిపించేలా చేశాము. అలాగే Panchanga Details లో అనవసర ఖాళీలను తగ్గించి, ప్రతి అంగం + ముగింపు సమయం ఒకే లైన్‌లో, వరుసల మధ్య సన్నని విభజన రేఖతో (separator) ప్రొఫెషనల్‌గా కనిపించేలా CSS ను మెరుగుపరిచాము.

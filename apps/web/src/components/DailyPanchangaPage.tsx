@@ -438,7 +438,7 @@ export default function DailyPanchangaPage({
                 </header>
 
                 {panchangaDetailsOpen && (
-                  <div className="card-section-content">
+                  <div className="card-section-content panchanga-details-grid">
                     {/* Maasam */}
                     {vedicCalendar && (
                       <div className="panchanga-row">
@@ -487,7 +487,7 @@ export default function DailyPanchangaPage({
                     </div>
 
                     {/* Vaara */}
-                    <div className="panchanga-row">
+                    <div className="panchanga-row panchanga-row--inline">
                       <span className="panchanga-label">Vaara:</span>
                       <span className="panchanga-value">
                         <span className="panchanga-name">
@@ -503,9 +503,6 @@ export default function DailyPanchangaPage({
                         <div className="panchanga-value-line">
                           <span className="panchanga-name">
                             {panchang.nakshatra.name}
-                            {instantPanchanga
-                              ? ` - ${instantPanchanga.nakshatra.pada}`
-                              : ""}
                           </span>
                           {(() => {
                             const details = formatEndDetails(panchang.nakshatra.end, dateStr, city.timeZone);
@@ -598,7 +595,7 @@ export default function DailyPanchangaPage({
                     </div>
 
                     {/* Sunrise */}
-                    <div className="panchanga-row">
+                    <div className="panchanga-row panchanga-row--inline">
                       <span className="panchanga-label">Sunrise:</span>
                       <span className="panchanga-value">
                         <span className="panchanga-name">
@@ -608,7 +605,7 @@ export default function DailyPanchangaPage({
                     </div>
 
                     {/* Sunset */}
-                    <div className="panchanga-row">
+                    <div className="panchanga-row panchanga-row--inline">
                       <span className="panchanga-label">Sunset:</span>
                       <span className="panchanga-value">
                         <span className="panchanga-name">

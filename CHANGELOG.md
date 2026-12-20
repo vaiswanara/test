@@ -6,6 +6,10 @@
 
 ## 2026-12-20
 
+### 22:36 IST — [Modified] Mobile Single-Column & Desktop Matrix Card Layout for Daily Panchanga
+- **Files:** `apps/web/src/components/DailyPanchangaPage.tsx`, `apps/web/src/styles/dailyPanchanga.css`
+- **Change:** Removed Nakshatra pada from Daily Panchanga Details, redesigned Panchanga Details as a stacked single-column layout on mobile (with inline single-value rows for Vaara, Sunrise, Sunset) and a responsive Matrix card grid on desktop (`>= 768px`), and made Strength transit dates (`Next stable ...`) stay on a single line.
+
 ### 22:30 IST — [Modified] Compact Single-Row Controls & Uniform Panchanga Details Layout
 - **Files:** `apps/web/src/styles/dailyPanchanga.css`
 - **Change:** Refined `DailyPanchangaPage` controls into a single responsive row with centered date/time inputs and compact buttons, tightened label/value gaps and card padding in Panchanga Details, added crisp thin row separators, and prevented end-time wrapping (`white-space: nowrap`) so each entry stays on a clean single line.
