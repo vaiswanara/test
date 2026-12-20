@@ -359,7 +359,7 @@
     padding-top: 0.85rem;
   }
 
-  .strength-bala-list,
+  .strength-card-section .strength-bala-list,
   .inauspicious-card-section .card-section-content {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -370,7 +370,7 @@
   .panchanga-details-grid .panchanga-row,
   .panchanga-details-grid .panchanga-row.panchanga-row--inline,
   .inauspicious-card-section .panchanga-row,
-  .strength-bala-list .bala-card-item {
+  .strength-card-section .strength-bala-list .bala-card-item {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.3rem;
@@ -378,11 +378,12 @@
     background: var(--bg-input, #f8fafc);
     border: 1px solid var(--border-color, #e2e8f0);
     border-radius: 12px;
+    box-sizing: border-box;
   }
 
   [data-theme="dark"] .panchanga-details-grid .panchanga-row,
   [data-theme="dark"] .inauspicious-card-section .panchanga-row,
-  [data-theme="dark"] .strength-bala-list .bala-card-item {
+  [data-theme="dark"] .strength-card-section .strength-bala-list .bala-card-item {
     background: rgba(30, 41, 59, 0.55);
     border-color: #334155;
   }

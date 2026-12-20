@@ -14,6 +14,10 @@
 
 ## 2026-12-20
 
+### 22:45 IST — SAVE (`commit`): `Fix CSS specificity for desktop 2x2 Strength matrix`
+- **బ్రాంచ్ / ఐడీ:** `fix/sankalpa-realtime-panchanga`
+- **ఏం జరిగింది & ఎందుకు:** డెస్క్‌టాప్ వ్యూలో Strength కార్డులు ఒకే వరుసలో రాకుండా, పక్కపక్కనే 2x2 Matrix లో కనిపించేలా CSS specificity ని సరిచేసి సేవ్ చేశాము.
+
 ### 22:40 IST — SAVE (`commit`): `Increase Daily Panchanga text size uniformly (+20%) and add 2x2 desktop matrix`
 - **బ్రాంచ్ / ఐడీ:** `fix/sankalpa-realtime-panchanga`
 - **ఏం జరిగింది & ఎందుకు:** Daily Panchanga పేజీ అంతటా (సెక్షన్ హెడర్లు తప్ప) ఫాంట్ సైజును ఒకే విధంగా 20% (`1.06rem`) పెంచాము, మరియు డెస్క్‌టాప్ వ్యూలో Strength మరియు Inauspicious Times విభాగాలను 2x2 Matrix కార్డులుగా అమర్చి సేవ్ చేశాము.

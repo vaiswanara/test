@@ -6,17 +6,9 @@
 
 ## 2026-12-20
 
-### 22:40 IST — [Modified] Uniform +20% Typography & Desktop 2x2 Matrix for Strength and Inauspicious Times
+### 22:45 IST — [Fixed] CSS Specificity for Desktop 2x2 Strength Matrix
 - **Files:** `apps/web/src/styles/dailyPanchanga.css`
-- **Change:** Increased body text size uniformly by ~20% (`1.06rem`) across Panchanga Details, Strength, and Inauspicious Times (excluding section headers) for both mobile and desktop, and arranged Strength and Inauspicious Times into 2-column (2x2) card matrices on desktop (`>= 768px`).
-
-### 22:36 IST — [Modified] Mobile Single-Column & Desktop Matrix Card Layout for Daily Panchanga
-- **Files:** `apps/web/src/components/DailyPanchangaPage.tsx`, `apps/web/src/styles/dailyPanchanga.css`
-- **Change:** Removed Nakshatra pada from Daily Panchanga Details, redesigned Panchanga Details as a stacked single-column layout on mobile (with inline single-value rows for Vaara, Sunrise, Sunset) and a responsive Matrix card grid on desktop (`>= 768px`), and made Strength transit dates (`Next stable ...`) stay on a single line.
-
-### 22:30 IST — [Modified] Compact Single-Row Controls & Uniform Panchanga Details Layout
-- **Files:** `apps/web/src/styles/dailyPanchanga.css`
-- **Change:** Refined `DailyPanchangaPage` controls into a single responsive row with centered date/time inputs and compact buttons, tightened label/value gaps and card padding in Panchanga Details, added crisp thin row separators, and prevented end-time wrapping (`white-space: nowrap`) so each entry stays on a clean single line.
+- **Change:** Increased selector specificity (`.strength-card-section .strength-bala-list`) inside the `@media (min-width: 768px)` block so the 2x2 desktop card grid is not overridden by the later single-column `.strength-bala-list` flex rule.
 
 ### 22:22 IST — [Added] Same-Day Next Panchanga Transitions in Daily Panchanga Details
 - **Files:** `apps/web/src/engine/panchangam.ts`, `apps/web/src/components/DailyPanchangaPage.tsx`, `apps/web/src/styles/dailyPanchanga.css`
