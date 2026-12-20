@@ -117,11 +117,12 @@ export default function DailyPanchangaPage({
 
   useEffect(() => {
     const handleOpenSankalpa = () => {
+      setTimeStr(nowLocal(city.timeZone).time);
       setSankalpaModalOpen(true);
     };
     window.addEventListener("ejataka-open-sankalpa", handleOpenSankalpa);
     return () => window.removeEventListener("ejataka-open-sankalpa", handleOpenSankalpa);
-  }, []);
+  }, [city.timeZone]);
 
   // Handle "Now / Refresh"
   const handleResetToNow = () => {
@@ -287,7 +288,10 @@ export default function DailyPanchangaPage({
             <button
               type="button"
               className="btn-sankalpa-top"
-              onClick={() => setSankalpaModalOpen(true)}
+              onClick={() => {
+                setTimeStr(nowLocal(city.timeZone).time);
+                setSankalpaModalOpen(true);
+              }}
               title="Open Daily Sandhyavandana & Nitya Pooja Sankalpam"
               aria-label="Open Sankalpa Modal"
             >
@@ -364,17 +368,6 @@ export default function DailyPanchangaPage({
                 >
                   &gt;
                 </button>
-              </div>
-
-              <div className="control-input-group time-input-group">
-                <input
-                  type="time"
-                  value={timeStr}
-                  onChange={(e) => e.target.value && setTimeStr(e.target.value)}
-                  className="time-input"
-                  aria-label="Select Time"
-                  title="Select Time"
-                />
               </div>
 
               <button

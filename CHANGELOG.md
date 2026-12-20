@@ -6,6 +6,10 @@
 
 ## 2026-12-20
 
+### 23:08 IST — [Modified] Remove Time Input from Daily Panchanga Controls & Auto-Refresh Sankalpa Time
+- **Files:** `apps/web/src/components/DailyPanchangaPage.tsx`
+- **Change:** Removed the manual `<input type="time">` from `DailyPanchangaPage` controls to avoid confusion with Sunrise-based day values, while automatically refreshing `timeStr` to the current local time whenever the Sankalpa modal is opened.
+
 ### 22:45 IST — [Fixed] CSS Specificity for Desktop 2x2 Strength Matrix
 - **Files:** `apps/web/src/styles/dailyPanchanga.css`
 - **Change:** Increased selector specificity (`.strength-card-section .strength-bala-list`) inside the `@media (min-width: 768px)` block so the 2x2 desktop card grid is not overridden by the later single-column `.strength-bala-list` flex rule.
