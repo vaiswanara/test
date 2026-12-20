@@ -6,6 +6,10 @@
 
 ## 2026-12-20
 
+### 22:22 IST — [Added] Same-Day Next Panchanga Transitions in Daily Panchanga Details
+- **Files:** `apps/web/src/engine/panchangam.ts`, `apps/web/src/components/DailyPanchangaPage.tsx`, `apps/web/src/styles/dailyPanchanga.css`
+- **Change:** Added `computeSameDayTransitions` in `panchangam.ts` and updated `DailyPanchangaPage` to display follow-up Tithi, Nakshatra, Yoga, and Karana transitions (with end times) aligned directly below the Sunrise entry whenever a transition occurs on the same calendar date.
+
 ### 22:15 IST — [Fixed] Real-Time Sankalpa Panchanga, Sunrise-Based Vedic Vara & Daily Panchanga Time Picker
 - **Files:** `apps/web/src/lib/panchangaMath.ts`, `apps/web/src/components/SankalpaModal.tsx`, `apps/web/src/components/DailyPanchangaPage.tsx`, `apps/web/src/components/SankalpaPage.tsx`, `apps/web/src/styles/dailyPanchanga.css`
 - **Change:** Updated `SankalpaModal` to use `instantPanchanga` for Tithi, Paksha, and Yoga (matching Nakshatra and Karana at the selected/current time instead of Sunrise), added `computeVedicWeekday` in `panchangaMath.ts` so Sankalpa Vaara follows Sunrise-to-Sunrise rather than midnight, and added a time input in `DailyPanchangaPage` (and time display in `SankalpaModal` footer).

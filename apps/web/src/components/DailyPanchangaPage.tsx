@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { cityByKey, getAllCities } from "../engine/cities";
 import {
   computeBirthPanchanga,
+  computeSameDayTransitions,
   type AyanamshaMode,
 } from "../engine/panchangam";
 import { nowLocal } from "../lib/format";
@@ -160,6 +161,12 @@ export default function DailyPanchangaPage({
       // Compute instant Panchanga (for Nakshatra pada at selected moment)
       const instantPanchanga = computeBirthPanchanga(jd, ayanamsha);
 
+      // Compute same-day follow-up transitions for Tithi, Nakshatra, Yoga, Karana
+      const sameDayTransitions = computeSameDayTransitions(panchang, ayanamsha, (ms) => {
+        const details = formatEndDetails(ms, dateStr, city.timeZone);
+        return Boolean(details && !details.hasDate);
+      });
+
       // Muhurat intervals
       const rahuKalam = panchang.muhurats.find((mu) =>
         mu.name.toLowerCase().includes("rahu")
@@ -174,6 +181,7 @@ export default function DailyPanchangaPage({
       return {
         context,
         instantPanchanga,
+        sameDayTransitions,
         rahuKalam,
         yamagandam,
         gulika,
@@ -183,6 +191,7 @@ export default function DailyPanchangaPage({
       return {
         context: undefined,
         instantPanchanga: undefined,
+        sameDayTransitions: undefined,
         rahuKalam: undefined,
         yamagandam: undefined,
         gulika: undefined,
@@ -201,7 +210,7 @@ export default function DailyPanchangaPage({
     varjyam = null,
     durmuhurthas: durmuhurthaWindows = [],
   } = calculation.context ?? {};
-  const { context, instantPanchanga, rahuKalam, yamagandam, gulika, error } = calculation;
+  const { context, instantPanchanga, sameDayTransitions, rahuKalam, yamagandam, gulika, error } = calculation;
   const varjyamWindows = varjyam?.windows ?? [];
 
   const selectedProfile = useMemo(() => {
@@ -449,16 +458,31 @@ export default function DailyPanchangaPage({
                     <div className="panchanga-row">
                       <span className="panchanga-label">Tithi:</span>
                       <span className="panchanga-value">
-                        <span className="panchanga-name">{formattedTithiName}</span>
-                        {(() => {
-                          const details = formatEndDetails(panchang.tithi.end, dateStr, city.timeZone);
-                          if (!details) return null;
+                        <div className="panchanga-value-line">
+                          <span className="panchanga-name">{formattedTithiName}</span>
+                          {(() => {
+                            const details = formatEndDetails(panchang.tithi.end, dateStr, city.timeZone);
+                            if (!details) return null;
+                            return (
+                              <span className={`panchanga-end-time ${details.hasDate ? "is-next-day" : "is-same-day"}`}>
+                                {` (${details.formatted})`}
+                              </span>
+                            );
+                          })()}
+                        </div>
+                        {sameDayTransitions?.tithi.map((next, idx) => {
+                          const details = formatEndDetails(next.end, dateStr, city.timeZone);
                           return (
-                            <span className={`panchanga-end-time ${details.hasDate ? "is-next-day" : "is-same-day"}`}>
-                              {details.hasDate ? `(${details.formatted})` : ` (${details.formatted})`}
-                            </span>
+                            <div key={idx} className="panchanga-value-line panchanga-next-line">
+                              <span className="panchanga-name">{next.name}</span>
+                              {details && (
+                                <span className={`panchanga-end-time ${details.hasDate ? "is-next-day" : "is-same-day"}`}>
+                                  {` (${details.formatted})`}
+                                </span>
+                              )}
+                            </div>
                           );
-                        })()}
+                        })}
                       </span>
                     </div>
 
@@ -476,21 +500,36 @@ export default function DailyPanchangaPage({
                     <div className="panchanga-row">
                       <span className="panchanga-label">Nakshatra:</span>
                       <span className="panchanga-value">
-                        <span className="panchanga-name">
-                          {panchang.nakshatra.name}
-                          {instantPanchanga
-                            ? ` - ${instantPanchanga.nakshatra.pada}`
-                            : ""}
-                        </span>
-                        {(() => {
-                          const details = formatEndDetails(panchang.nakshatra.end, dateStr, city.timeZone);
-                          if (!details) return null;
+                        <div className="panchanga-value-line">
+                          <span className="panchanga-name">
+                            {panchang.nakshatra.name}
+                            {instantPanchanga
+                              ? ` - ${instantPanchanga.nakshatra.pada}`
+                              : ""}
+                          </span>
+                          {(() => {
+                            const details = formatEndDetails(panchang.nakshatra.end, dateStr, city.timeZone);
+                            if (!details) return null;
+                            return (
+                              <span className={`panchanga-end-time ${details.hasDate ? "is-next-day" : "is-same-day"}`}>
+                                {` (${details.formatted})`}
+                              </span>
+                            );
+                          })()}
+                        </div>
+                        {sameDayTransitions?.nakshatra.map((next, idx) => {
+                          const details = formatEndDetails(next.end, dateStr, city.timeZone);
                           return (
-                            <span className={`panchanga-end-time ${details.hasDate ? "is-next-day" : "is-same-day"}`}>
-                              {details.hasDate ? `(${details.formatted})` : ` (${details.formatted})`}
-                            </span>
+                            <div key={idx} className="panchanga-value-line panchanga-next-line">
+                              <span className="panchanga-name">{next.name}</span>
+                              {details && (
+                                <span className={`panchanga-end-time ${details.hasDate ? "is-next-day" : "is-same-day"}`}>
+                                  {` (${details.formatted})`}
+                                </span>
+                              )}
+                            </div>
                           );
-                        })()}
+                        })}
                       </span>
                     </div>
 
@@ -498,16 +537,31 @@ export default function DailyPanchangaPage({
                     <div className="panchanga-row">
                       <span className="panchanga-label">Yoga:</span>
                       <span className="panchanga-value">
-                        <span className="panchanga-name">{panchang.yoga.name}</span>
-                        {(() => {
-                          const details = formatEndDetails(panchang.yoga.end, dateStr, city.timeZone);
-                          if (!details) return null;
+                        <div className="panchanga-value-line">
+                          <span className="panchanga-name">{panchang.yoga.name}</span>
+                          {(() => {
+                            const details = formatEndDetails(panchang.yoga.end, dateStr, city.timeZone);
+                            if (!details) return null;
+                            return (
+                              <span className={`panchanga-end-time ${details.hasDate ? "is-next-day" : "is-same-day"}`}>
+                                {` (${details.formatted})`}
+                              </span>
+                            );
+                          })()}
+                        </div>
+                        {sameDayTransitions?.yoga.map((next, idx) => {
+                          const details = formatEndDetails(next.end, dateStr, city.timeZone);
                           return (
-                            <span className={`panchanga-end-time ${details.hasDate ? "is-next-day" : "is-same-day"}`}>
-                              {details.hasDate ? `(${details.formatted})` : ` (${details.formatted})`}
-                            </span>
+                            <div key={idx} className="panchanga-value-line panchanga-next-line">
+                              <span className="panchanga-name">{next.name}</span>
+                              {details && (
+                                <span className={`panchanga-end-time ${details.hasDate ? "is-next-day" : "is-same-day"}`}>
+                                  {` (${details.formatted})`}
+                                </span>
+                              )}
+                            </div>
                           );
-                        })()}
+                        })}
                       </span>
                     </div>
 
@@ -515,16 +569,31 @@ export default function DailyPanchangaPage({
                     <div className="panchanga-row">
                       <span className="panchanga-label">Karana:</span>
                       <span className="panchanga-value">
-                        <span className="panchanga-name">{panchang.karana.name}</span>
-                        {(() => {
-                          const details = formatEndDetails(panchang.karana.end, dateStr, city.timeZone);
-                          if (!details) return null;
+                        <div className="panchanga-value-line">
+                          <span className="panchanga-name">{panchang.karana.name}</span>
+                          {(() => {
+                            const details = formatEndDetails(panchang.karana.end, dateStr, city.timeZone);
+                            if (!details) return null;
+                            return (
+                              <span className={`panchanga-end-time ${details.hasDate ? "is-next-day" : "is-same-day"}`}>
+                                {` (${details.formatted})`}
+                              </span>
+                            );
+                          })()}
+                        </div>
+                        {sameDayTransitions?.karana.map((next, idx) => {
+                          const details = formatEndDetails(next.end, dateStr, city.timeZone);
                           return (
-                            <span className={`panchanga-end-time ${details.hasDate ? "is-next-day" : "is-same-day"}`}>
-                              {details.hasDate ? `(${details.formatted})` : ` (${details.formatted})`}
-                            </span>
+                            <div key={idx} className="panchanga-value-line panchanga-next-line">
+                              <span className="panchanga-name">{next.name}</span>
+                              {details && (
+                                <span className={`panchanga-end-time ${details.hasDate ? "is-next-day" : "is-same-day"}`}>
+                                  {` (${details.formatted})`}
+                                </span>
+                              )}
+                            </div>
                           );
-                        })()}
+                        })}
                       </span>
                     </div>
 

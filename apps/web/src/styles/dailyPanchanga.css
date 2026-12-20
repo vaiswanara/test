@@ -301,6 +301,14 @@
   word-break: break-word;
 }
 
+.panchanga-value-line {
+  line-height: 1.45;
+}
+
+.panchanga-next-line {
+  margin-top: 0.15rem;
+}
+
 .panchanga-name {
   font-weight: 700;
   color: #1d4ed8; /* Beautiful Royal Sapphire Blue */

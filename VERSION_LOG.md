@@ -14,6 +14,10 @@
 
 ## 2026-12-20
 
+### 22:22 IST — SAVE (`commit`): `Show same-day follow-up Tithi, Nakshatra, Yoga, Karana with end times in Daily Panchanga`
+- **బ్రాంచ్ / ఐడీ:** `fix/sankalpa-realtime-panchanga`
+- **ఏం జరిగింది & ఎందుకు:** Daily Panchanga లోని Panchanga Details విభాగంలో సూర్యోదయ తిథి, నక్షత్రం, యోగం, కరణం అదే రోజు మారితే, వాటి తరువాతి అంగాలను (ముగింపు సమయాలతో సహా) అదే వరుస alignment తో క్రింది లైన్‌లో చూపించేలా `computeSameDayTransitions` మరియు UI మార్పులను జతచేశాము.
+
 ### 22:15 IST — SAVE (`commit`): `Fix real-time Sankalpa Panchanga, Sunrise-based Vedic Vaara, and Daily Panchanga time display`
 - **బ్రాంచ్ / ఐడీ:** `fix/sankalpa-realtime-panchanga`
 - **ఏం జరిగింది & ఎందుకు:** Sankalpa Popup లో తిథి, పక్షం మరియు యోగం సూర్యోదయ సమయం కాకుండా ప్రస్తుత/ఎంచుకున్న సమయం (Real-time) ప్రకారం చూపించేలా సవరించాము. అలాగే వారం (Vaara) అర్ధరాత్రి 12 గంటలకు కాకుండా సూర్యోదయం ఆధారంగా మారేలా `computeVedicWeekday` చేర్చాము, మరియు Daily Panchanga లో తేదీతో పాటు సమయం (`time`) చూపించి మార్చుకునే వీలు కల్పించాము.
