@@ -6,6 +6,10 @@
 
 ## 2026-12-20
 
+### 08:46 IST — [Added] Plain-Language `VERSION_LOG.md` & Agent Logging Rule
+- **Files:** `VERSION_LOG.md`, `AGENTS.md`
+- **Change:** Created `VERSION_LOG.md` to record all Git actions (`commit`, `merge`, `tag`, `restore`, `revert`, `reset`) in layman-friendly language, and added Rule G to `AGENTS.md` requiring AI agents to keep it updated.
+
 ### 08:33 IST — [Added] Project AI & Git Versioning Guide (`AGENTS.md`)
 - **Files:** `AGENTS.md`
 - **Change:** Added `AGENTS.md` in the repository root defining a safe, layman-friendly Git workflow (feature branches, clean save-point commits, version tags, and non-destructive rules), verification commands, and changelog requirements for AI agents.

@@ -57,6 +57,14 @@ Before editing any files for a new request:
 ### Rule F: Keep Working Tree Clean
 - Do not leave temporary test outputs, stray files, or accidental artifacts untracked in the repository root.
 
+### Rule G: Mandatory `VERSION_LOG.md` Entry (Plain-Language Git History)
+Every time you perform a **commit, merge, tag, restore, revert, or reset**:
+1. Add a new entry **at the top** of `VERSION_LOG.md` (under the current `## YYYY-MM-DD` heading; create one if it's a new day).
+2. Write the explanation in **simple, layman-friendly words** (avoid technical jargon; explain *what happened and why* so a non-coder can understand it in 10 seconds).
+3. Use the matching action label from `VERSION_LOG.md`:
+   - `SAVE (\`commit\`)`, `COMBINE (\`merge\`)`, `MILESTONE (\`tag\`)`, `UNDO FILE (\`restore\`)`, `SAFE UNDO (\`revert\`)`, or `ROLLBACK (\`reset\`)`.
+4. For `commit` and `merge`, include the `VERSION_LOG.md` update in the commit (or commit it right after for `tag`/`restore`/`reset` so the log is never lost).
+
 ## 4. Mandatory Changelog Rule
 Every time you add a feature, modify existing code, or fix a bug:
 1. Update `CHANGELOG.md` in the repository root.
