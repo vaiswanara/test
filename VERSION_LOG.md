@@ -14,6 +14,10 @@
 
 ## 2026-12-20
 
+### 22:15 IST — SAVE (`commit`): `Fix real-time Sankalpa Panchanga, Sunrise-based Vedic Vaara, and Daily Panchanga time display`
+- **బ్రాంచ్ / ఐడీ:** `fix/sankalpa-realtime-panchanga`
+- **ఏం జరిగింది & ఎందుకు:** Sankalpa Popup లో తిథి, పక్షం మరియు యోగం సూర్యోదయ సమయం కాకుండా ప్రస్తుత/ఎంచుకున్న సమయం (Real-time) ప్రకారం చూపించేలా సవరించాము. అలాగే వారం (Vaara) అర్ధరాత్రి 12 గంటలకు కాకుండా సూర్యోదయం ఆధారంగా మారేలా `computeVedicWeekday` చేర్చాము, మరియు Daily Panchanga లో తేదీతో పాటు సమయం (`time`) చూపించి మార్చుకునే వీలు కల్పించాము.
+
 ### 09:20 IST — COMBINE (`merge`): `feature/backup-script` ను `main` లోకి కలపడం
 - **బ్రాంచ్ / ఐడీ:** `main` (`feature/backup-script` నుండి మెర్జ్)
 - **ఏం జరిగింది & ఎందుకు:** యజమాని `backup.bat` (ఒకే క్లిక్ స్థానిక బ్యాకప్ మరియు కస్టమ్ ఫోల్డర్ ఎంపిక) ను పరీక్షించి ఆమోదించిన తర్వాత, `feature/backup-script` బ్రాంచ్‌ను సురక్షితంగా ప్రధాన `main` బ్రాంచ్‌లో కలిపాము.

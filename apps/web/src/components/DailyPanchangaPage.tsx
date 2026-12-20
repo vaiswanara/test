@@ -197,6 +197,7 @@ export default function DailyPanchangaPage({
     formattedTithi: formattedTithiName = "",
     planets = [],
     weekday = 0,
+    vedicWeekday = 0,
     varjyam = null,
     durmuhurthas: durmuhurthaWindows = [],
   } = calculation.context ?? {};
@@ -356,11 +357,22 @@ export default function DailyPanchangaPage({
                 </button>
               </div>
 
+              <div className="control-input-group time-input-group">
+                <input
+                  type="time"
+                  value={timeStr}
+                  onChange={(e) => e.target.value && setTimeStr(e.target.value)}
+                  className="time-input"
+                  aria-label="Select Time"
+                  title="Select Time"
+                />
+              </div>
+
               <button
                 type="button"
                 className="refresh-now-btn"
                 onClick={handleResetToNow}
-                title="Reset to Current Date"
+                title="Reset to Current Date & Time"
                 aria-label="Reset to Now"
               >
                 🔄
@@ -905,7 +917,7 @@ export default function DailyPanchangaPage({
           panchang={panchang}
           vedicCalendar={vedicCalendar}
           instantPanchanga={instantPanchanga}
-          weekday={weekday}
+          weekday={vedicWeekday}
         />
       )}
     </div>

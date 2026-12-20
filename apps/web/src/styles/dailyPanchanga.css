@@ -51,6 +51,7 @@
 .controls-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.65rem;
 }
 
@@ -91,6 +92,11 @@
 
 .control-input-group {
   flex: 1;
+}
+
+.time-input-group {
+  flex: 0 0 auto;
+  width: 132px;
 }
 
 .date-input,

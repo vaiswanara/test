@@ -132,6 +132,7 @@ export default function SankalpaModal({
   isOpen,
   onClose,
   dateStr,
+  timeStr,
   panchang,
   vedicCalendar,
   instantPanchanga,
@@ -166,9 +167,10 @@ export default function SankalpaModal({
 
   if (!isOpen || typeof document === "undefined") return null;
 
-  // Variables for Sankalpa
-  const tithiIdx = Math.max(0, Math.min(29, panchang.tithi.index - 1));
-  const isShukla = panchang.tithi.index <= 15;
+  // Variables for Sankalpa (real-time moment via instantPanchanga when available)
+  const activeTithi = instantPanchanga ? instantPanchanga.tithi : panchang.tithi;
+  const tithiIdx = Math.max(0, Math.min(29, activeTithi.index - 1));
+  const isShukla = activeTithi.index <= 15;
   const isUttarayana = vedicCalendar.ayana.index === 0;
 
   const nakshatraIndex = (instantPanchanga ? instantPanchanga.nakshatra.index : panchang.nakshatra.index) - 1;
@@ -181,7 +183,8 @@ export default function SankalpaModal({
           : NAKSHATRAS_EN[nakshatraIndex])
       : (instantPanchanga ? instantPanchanga.nakshatra.name : panchang.nakshatra.name);
 
-  const yogaIndex = (panchang.yoga.index ?? 1) - 1;
+  const activeYoga = instantPanchanga ? instantPanchanga.yoga : panchang.yoga;
+  const yogaIndex = (activeYoga.index ?? 1) - 1;
   const yogaVal =
     yogaIndex >= 0 && yogaIndex < 27
       ? (lang === "te"
@@ -189,7 +192,7 @@ export default function SankalpaModal({
           : lang === "kn"
           ? YOGAS_KN[yogaIndex]
           : YOGAS_EN[yogaIndex])
-      : panchang.yoga.name;
+      : (instantPanchanga ? instantPanchanga.yoga.name : panchang.yoga.name);
 
   const rawKaranaName = (instantPanchanga ? instantPanchanga.karana.name : panchang.karana.name) || "";
   const kClean = rawKaranaName.trim().toLowerCase();
@@ -441,7 +444,7 @@ export default function SankalpaModal({
 
         {/* Minimal Footer with Copy button */}
         <footer className="sankalpa-modal-footer">
-          <span className="sankalpa-footer-date">{dateStr}</span>
+          <span className="sankalpa-footer-date">{dateStr} • {timeStr}</span>
           <button
             type="button"
             className={`btn-sankalpa-copy ${copied ? "copied" : ""}`}

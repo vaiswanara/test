@@ -734,7 +734,7 @@ export default function SankalpaPage({ initialOpenSankalpa = false }: SankalpaPa
           panchang={sankalpaCalc.context.panchang}
           vedicCalendar={sankalpaCalc.context.vedicCalendar}
           instantPanchanga={sankalpaCalc.instantPanchanga ?? undefined}
-          weekday={sankalpaCalc.context.weekday}
+          weekday={sankalpaCalc.context.vedicWeekday}
         />
       )}
     </main>
