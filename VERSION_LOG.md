@@ -14,6 +14,10 @@
 
 ## 2026-12-20
 
+### 22:40 IST — SAVE (`commit`): `Increase Daily Panchanga text size uniformly (+20%) and add 2x2 desktop matrix`
+- **బ్రాంచ్ / ఐడీ:** `fix/sankalpa-realtime-panchanga`
+- **ఏం జరిగింది & ఎందుకు:** Daily Panchanga పేజీ అంతటా (సెక్షన్ హెడర్లు తప్ప) ఫాంట్ సైజును ఒకే విధంగా 20% (`1.06rem`) పెంచాము, మరియు డెస్క్‌టాప్ వ్యూలో Strength మరియు Inauspicious Times విభాగాలను 2x2 Matrix కార్డులుగా అమర్చి సేవ్ చేశాము.
+
 ### 22:36 IST — SAVE (`commit`): `Add mobile single-column and desktop matrix card views to Daily Panchanga`
 - **బ్రాంచ్ / ఐడీ:** `fix/sankalpa-realtime-panchanga`
 - **ఏం జరిగింది & ఎందుకు:** Daily Panchanga లో నక్షత్ర పాదం (`- 2`) తీసివేసి, మొబైల్‌లో శుభ్రమైన సింగిల్-కాలమ్ (లేబుల్ పైన, విలువలు క్రింద; Vaara/Sunrise/Sunset ఒకే లైన్‌లో) మరియు డెస్క్‌టాప్‌లో ప్రతి పంచాంగ అంశాన్ని అందమైన Matrix కార్డులుగా చూపించేలా మార్పులు చేసి సేవ్ చేశాము. Strength లో `Next stable ...` తేదీ కూడా ఒకే లైన్‌లో వచ్చేలా చేశాము.

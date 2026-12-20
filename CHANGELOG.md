@@ -6,6 +6,10 @@
 
 ## 2026-12-20
 
+### 22:40 IST — [Modified] Uniform +20% Typography & Desktop 2x2 Matrix for Strength and Inauspicious Times
+- **Files:** `apps/web/src/styles/dailyPanchanga.css`
+- **Change:** Increased body text size uniformly by ~20% (`1.06rem`) across Panchanga Details, Strength, and Inauspicious Times (excluding section headers) for both mobile and desktop, and arranged Strength and Inauspicious Times into 2-column (2x2) card matrices on desktop (`>= 768px`).
+
 ### 22:36 IST — [Modified] Mobile Single-Column & Desktop Matrix Card Layout for Daily Panchanga
 - **Files:** `apps/web/src/components/DailyPanchangaPage.tsx`, `apps/web/src/styles/dailyPanchanga.css`
 - **Change:** Removed Nakshatra pada from Daily Panchanga Details, redesigned Panchanga Details as a stacked single-column layout on mobile (with inline single-value rows for Vaara, Sunrise, Sunset) and a responsive Matrix card grid on desktop (`>= 768px`), and made Strength transit dates (`Next stable ...`) stay on a single line.
