@@ -14,6 +14,10 @@
 
 ## 2026-12-20
 
+### 09:17 IST — SAVE (`commit`): `Allow custom backup folder prompt in backup.bat`
+- **బ్రాంచ్ / ఐడీ:** `feature/backup-script`
+- **ఏం జరిగింది & ఎందుకు:** `backup.bat` రన్ చేసినప్పుడే కావాలంటే వేరే బ్యాకప్ ఫోల్డర్ పాత్ ఇచ్చేలా (లేదా Enter నొక్కితే డిఫాల్ట్ ఫోల్డర్‌లోనే సేవ్ అయ్యేలా) మార్పు చేసి సేవ్ చేశాము.
+
 ### 09:10 IST — SAVE (`commit`): `Add backup.bat for one-click local project backups`
 - **బ్రాంచ్ / ఐడీ:** `feature/backup-script`
 - **ఏం జరిగింది & ఎందుకు:** `.git` చరిత్రతో సహా పూర్తి ప్రాజెక్ట్‌ను ఒకే క్లిక్‌తో సురక్షితంగా బ్యాకప్ తీసుకోవడానికి `backup.bat` ఫైల్‌ను కొత్త బ్రాంచ్ `feature/backup-script` లో సృష్టించాము. అనవసరమైన పెద్ద cache ఫోల్డర్లను (`node_modules`, `target`, `dist`, `.vite`) వదిలేసి, మిగతా అన్ని ఫైళ్లను తేదీ-సమయంతో `e-Jataka-Backups` ఫోల్డర్‌లో సేవ్ చేసేలా రూపొందించాము.

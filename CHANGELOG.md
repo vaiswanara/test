@@ -6,6 +6,10 @@
 
 ## 2026-12-20
 
+### 09:17 IST — [Modified] Add Optional Custom Destination Prompt to `backup.bat`
+- **Files:** `backup.bat`
+- **Change:** Updated `backup.bat` to prompt for an optional custom backup folder path at runtime while defaulting to `..\e-Jataka-Backups` when pressing Enter.
+
 ### 09:10 IST — [Added] One-Click Local Project Backup Script (`backup.bat`)
 - **Files:** `backup.bat`
 - **Change:** Added `backup.bat` in the repository root to create timestamped local backups in `..\e-Jataka-Backups\e-Jataka_<timestamp>` (preserving `.git` history while skipping rebuildable caches `node_modules`, `target`, `dist`, and `.vite`).

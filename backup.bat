@@ -13,11 +13,28 @@ if "%SRC_DIR:~-1%"=="\" set "SRC_DIR=%SRC_DIR:~0,-1%"
 REM Reliable timestamp (YYYY-MM-DD_HH-mm-ss)
 for /f "usebackq delims=" %%I in (`powershell -NoProfile -Command "Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'"`) do set "STAMP=%%I"
 
-REM Save backup outside the project folder so git status stays clean
+REM Default backup location outside the project folder
 for %%A in ("%SRC_DIR%\..") do set "PARENT_DIR=%%~fA"
 set "BACKUP_ROOT=%PARENT_DIR%\e-Jataka-Backups"
+
+echo Default backup folder: "%BACKUP_ROOT%"
+echo.
+set "CUSTOM_ROOT="
+set /p "CUSTOM_ROOT=Enter another folder path (or press Enter for default): "
+
+if not "%CUSTOM_ROOT%"=="" (
+    REM Remove surrounding quotes and leading spaces if pasted
+    set "CUSTOM_ROOT=%CUSTOM_ROOT:"=%"
+)
+for /f "tokens=* delims= " %%A in ("%CUSTOM_ROOT%") do set "CUSTOM_ROOT=%%A"
+if not "%CUSTOM_ROOT%"=="" (
+    set "BACKUP_ROOT=%CUSTOM_ROOT%"
+)
+if "%BACKUP_ROOT:~-1%"=="\" set "BACKUP_ROOT=%BACKUP_ROOT:~0,-1%"
+
 set "DEST_DIR=%BACKUP_ROOT%\e-Jataka_%STAMP%"
 
+echo.
 echo Source      : "%SRC_DIR%"
 echo Destination : "%DEST_DIR%"
 echo.
