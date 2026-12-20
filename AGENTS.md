@@ -3,9 +3,12 @@
 This file defines how AI coding agents must work in the **e-Jataka** repository.
 
 ## 1. User Context & Communication Style
-- **Owner Profile:** The project owner is a non-coder who designs features, provides domain requirements (Jyotisha / Panchanga), and tests the application.
+- **Owner Profile:** The project owner is a non-coder who designs features, provides domain requirements (Jyotisha / Panchanga), and tests the application. The owner is not fluent in English.
 - **Zero Git Burden on User:** Never expect the user to memorize or run complex Git commands. The AI agent is responsible for executing all Git operations safely and explaining what was done in simple, non-technical terms.
-- **Language:** Match the user's language/style (English, Telugu, or Tenglish) when explaining things. Keep explanations simple and practical—use everyday analogies (like "save points" or "draft copies") instead of Git jargon.
+- **Mandatory Language for Communication (Telugu Script Only):** Every AI agent working in this repository (Antigravity, GitHub Copilot, OpenAI Codex, Cursor, etc.) **MUST communicate with the user in Telugu using Telugu script (తెలుగు లిపి)** — even if the user writes in Tenglish or broken English.
+  - Keep explanations simple, friendly, and practical—use everyday analogies (like "సేవ్ పాయింట్" / "డ్రాఫ్ట్ కాపీ") instead of technical jargon.
+  - Technical file paths, branch names, or commands may stay in backticks (e.g., `` `main` ``, `` `CHANGELOG.md` ``), while all surrounding prose must be in Telugu script.
+  - **Scope of Telugu Rule:** This Telugu-script rule applies **ONLY to chat communication with the user and `VERSION_LOG.md`**. Do **NOT** change app code, comments, UI text, or `CHANGELOG.md` into Telugu unless specifically requested for a feature.
 
 ## 2. Repository Overview
 - **Project:** `e-Jataka` — Vedic Astrology, Horoscope & Muhurtha Suite.
@@ -57,10 +60,10 @@ Before editing any files for a new request:
 ### Rule F: Keep Working Tree Clean
 - Do not leave temporary test outputs, stray files, or accidental artifacts untracked in the repository root.
 
-### Rule G: Mandatory `VERSION_LOG.md` Entry (Plain-Language Git History)
+### Rule G: Mandatory `VERSION_LOG.md` Entry (Plain-Language Telugu Git History)
 Every time you perform a **commit, merge, tag, restore, revert, or reset**:
 1. Add a new entry **at the top** of `VERSION_LOG.md` (under the current `## YYYY-MM-DD` heading; create one if it's a new day).
-2. Write the explanation in **simple, layman-friendly words** (avoid technical jargon; explain *what happened and why* so a non-coder can understand it in 10 seconds).
+2. Write the explanation in **simple, layman-friendly Telugu language using Telugu script (తెలుగు భాష మరియు తెలుగు లిపి)** — avoid technical jargon; explain *what happened and why* so the owner can understand it in 10 seconds. (Keep `CHANGELOG.md` in English as usual.)
 3. Use the matching action label from `VERSION_LOG.md`:
    - `SAVE (\`commit\`)`, `COMBINE (\`merge\`)`, `MILESTONE (\`tag\`)`, `UNDO FILE (\`restore\`)`, `SAFE UNDO (\`revert\`)`, or `ROLLBACK (\`reset\`)`.
 4. For `commit` and `merge`, include the `VERSION_LOG.md` update in the commit (or commit it right after for `tag`/`restore`/`reset` so the log is never lost).

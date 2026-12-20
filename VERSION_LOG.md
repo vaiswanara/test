@@ -1,27 +1,31 @@
-# Version & Git Activity Log (`VERSION_LOG.md`)
+# వెర్షన్ & గిట్ చరిత్ర (`VERSION_LOG.md`)
 
-> This file tracks all **Save Points, Draft Merges, Milestones, and Undo actions** in plain, everyday language so anyone can understand what happened and why — **latest entries are always at the top**.
+> ఈ ఫైల్‌లో మన ప్రాజెక్ట్‌కు సంబంధించిన అన్ని **సేవ్ పాయింట్లు, డ్రాఫ్ట్ కలయికలు, మైల్‌స్టోన్‌లు, మరియు వెనక్కి వెళ్ళిన మార్పులు** ఎవరైనా సులభంగా అర్థం చేసుకునేలా సరళమైన తెలుగులో నమోదు చేయబడతాయి — **తాజా వివరాలు ఎప్పుడూ పైభాగంలో ఉంటాయి**.
 
-### Quick Guide to Actions
-- **SAVE (`commit`)**: Saved a new checkpoint of working changes.
-- **COMBINE (`merge`)**: Brought a tested draft copy (`feature/...` or `fix/...`) into `main`.
-- **MILESTONE (`tag`)**: Marked a tested, stable point with a version number (like `v1.0.0`).
-- **UNDO FILE (`restore`)**: Discarded unsaved edits in specific file(s) back to the last Save Point.
-- **SAFE UNDO (`revert`)**: Created a new Save Point that cleanly cancels an earlier Save Point without erasing history.
-- **ROLLBACK (`reset`)**: Moved the project back to an older Save Point (used only with owner approval).
+### చర్యల సంక్షిప్త వివరణ (Quick Guide)
+- **SAVE (`commit`)**: సరిగ్గా పనిచేస్తున్న మార్పులను ఒక కొత్త "సేవ్ పాయింట్" లాగా భద్రపరచడం.
+- **COMBINE (`merge`)**: పరీక్షించి ఓకే చేసిన డ్రాఫ్ట్ కాపీ (`feature/...` లేదా `fix/...`) ని ప్రధాన కాపీ (`main`) లో కలపడం.
+- **MILESTONE (`tag`)**: అంతా బాగుందని నిర్ధారించుకున్న తర్వాత ఒక స్థిరమైన వెర్షన్ నంబర్ (`v1.0.0` లాంటిది) ఇవ్వడం.
+- **UNDO FILE (`restore`)**: ఇంకా సేవ్ చేయని ఫైల్ మార్పులను రద్దు చేసి, చివరి సేవ్ పాయింట్ స్థితికి తీసుకురావడం.
+- **SAFE UNDO (`revert`)**: పాత చరిత్రను చెరిపివేయకుండా, మునుపటి సేవ్ పాయింట్‌ను రద్దు చేస్తూ కొత్త సేవ్ పాయింట్ సృష్టించడం.
+- **ROLLBACK (`reset`)**: ప్రాజెక్ట్‌ను పాత సేవ్ పాయింట్ వద్దకు వెనక్కి తీసుకెళ్ళడం (యజమాని అనుమతితో మాత్రమే).
 
 ---
 
 ## 2026-12-20
 
-### 08:46 IST — SAVE (`commit`): `Add VERSION_LOG.md plain-language Git activity log`
-- **Branch / ID:** `main`
-- **What happened & Why:** Created `VERSION_LOG.md` so every Save Point, Merge, Milestone, and Undo action is recorded in simple, easy-to-read words, and updated `AGENTS.md` so AI agents always log these actions automatically.
+### 08:52 IST — SAVE (`commit`): `AGENTS.md` మరియు `VERSION_LOG.md` తెలుగు లిపిలోకి మార్పు
+- **బ్రాంచ్ / ఐడీ:** `main`
+- **ఏం జరిగింది & ఎందుకు:** ప్రాజెక్ట్ యజమానికి సులభంగా అర్థం కావడానికి `VERSION_LOG.md` ను పూర్తిగా తెలుగు లిపిలోకి మార్చాము. అలాగే ఏ AI ఏజెంట్ అయినా (Copilot, Codex, Antigravity మొదలైనవి) యజమానితో తెలుగు లిపిలోనే మాట్లాడాలని `AGENTS.md` లో నియమం చేర్చాము (`CHANGELOG.md` మరియు యాప్ కోడ్ మాత్రం ఇంగ్లీష్‌లోనే ఉంటాయి).
+
+### 08:46 IST — SAVE (`commit`): `VERSION_LOG.md` ఏర్పాటు
+- **బ్రాంచ్ / ఐడీ:** `main` (`6b53402`)
+- **ఏం జరిగింది & ఎందుకు:** ప్రతి సేవ్ పాయింట్, మెర్జ్, ట్యాగ్ మరియు అన్‌డూ చర్యను సులభమైన భాషలో నమోదు చేయడానికి `VERSION_LOG.md` ఫైల్‌ను సృష్టించి, `AGENTS.md` లో Rule G ని చేర్చాము.
 
 ### 08:41 IST — MILESTONE (`tag`): `v1.0.0`
-- **Branch / ID:** `main` (`ecf6e24`)
-- **What happened & Why:** Removed the old `v4.0` tag and started clean versioning from `v1.0.0`. Pushed `main` and `v1.0.0` to GitHub (`origin`) as a fresh, clean backup.
+- **బ్రాంచ్ / ఐడీ:** `main` (`ecf6e24`)
+- **ఏం జరిగింది & ఎందుకు:** పాత `v4.0` ట్యాగ్‌ను తొలగించి, `v1.0.0` తో శుభ్రమైన వెర్షనింగ్‌ను ప్రారంభించాము. `main` బ్రాంచ్ మరియు `v1.0.0` ట్యాగ్‌ను GitHub (`origin`) కు బ్యాకప్ (push) చేశాము.
 
-### 08:38 IST — SAVE (`commit`): `Add AGENTS.md Git versioning guide and clean up stray files`
-- **Branch / ID:** `main` (`ecf6e24`)
-- **What happened & Why:** Added `AGENTS.md` (rules for AI agents to manage Git safely), updated `CHANGELOG.md`, removed the accidental `44d9a4b` text file and old deleted PDF entry so the project folder is 100% clean.
+### 08:38 IST — SAVE (`commit`): `AGENTS.md` ఏర్పాటు మరియు అనవసర ఫైళ్ళ తొలగింపు
+- **బ్రాంచ్ / ఐడీ:** `main` (`ecf6e24`)
+- **ఏం జరిగింది & ఎందుకు:** AI ఏజెంట్లు Git ను సురక్షితంగా వాడటానికి `AGENTS.md` ఫైల్‌ను సృష్టించాము, `CHANGELOG.md` ను అప్‌డేట్ చేశాము, మరియు అనవసరంగా ఉన్న `44d9a4b` ఫైల్‌ను తొలగించి ఫోల్డర్‌ను శుభ్రం చేశాము.

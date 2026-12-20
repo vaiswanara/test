@@ -6,6 +6,10 @@
 
 ## 2026-12-20
 
+### 08:52 IST — [Modified] Enforce Telugu Script for Owner Communication & `VERSION_LOG.md`
+- **Files:** `AGENTS.md`, `VERSION_LOG.md`
+- **Change:** Updated `AGENTS.md` so all AI agents communicate with the owner exclusively in Telugu script (without affecting app UI/code or `CHANGELOG.md`), and converted `VERSION_LOG.md` entries to plain-language Telugu script.
+
 ### 08:46 IST — [Added] Plain-Language `VERSION_LOG.md` & Agent Logging Rule
 - **Files:** `VERSION_LOG.md`, `AGENTS.md`
 - **Change:** Created `VERSION_LOG.md` to record all Git actions (`commit`, `merge`, `tag`, `restore`, `revert`, `reset`) in layman-friendly language, and added Rule G to `AGENTS.md` requiring AI agents to keep it updated.
