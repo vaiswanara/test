@@ -6,6 +6,10 @@
 
 ## 2026-12-20
 
+### 09:03 IST — [Modified] Expand `AGENTS.md` with Governance, Jyotisha & Local-First Rules
+- **Files:** `AGENTS.md`
+- **Change:** Integrated main branch protection, Jyotisha authenticity safeguards, semantic version/tag synchronization, local-first & backup policies, strict QA rules, owner/agent role split, anti-loop `VERSION_LOG.md` guidelines, and a 9-point Telugu completion report template into `AGENTS.md`.
+
 ### 08:52 IST — [Modified] Enforce Telugu Script for Owner Communication & `VERSION_LOG.md`
 - **Files:** `AGENTS.md`, `VERSION_LOG.md`
 - **Change:** Updated `AGENTS.md` so all AI agents communicate with the owner exclusively in Telugu script (without affecting app UI/code or `CHANGELOG.md`), and converted `VERSION_LOG.md` entries to plain-language Telugu script.
