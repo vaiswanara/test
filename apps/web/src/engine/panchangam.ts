@@ -251,6 +251,93 @@ export function engineInfo(): { version: string; swisseph: string } {
   };
 }
 
+export interface NextPanchangaTransition {
+  name: string;
+  end: number | undefined;
+}
+
+export interface SameDayPanchangaTransitions {
+  tithi: NextPanchangaTransition[];
+  nakshatra: NextPanchangaTransition[];
+  yoga: NextPanchangaTransition[];
+  karana: NextPanchangaTransition[];
+}
+
+function formatTithiLabel(index: number, rawName: string): string {
+  if (index === 15) return "Purnima";
+  if (index === 30) return "Amavasya";
+  if (!rawName.startsWith("Shukla") && !rawName.startsWith("Krishna")) {
+    return `${index <= 15 ? "Shukla" : "Krishna"}-${rawName}`;
+  }
+  return rawName;
+}
+
+function collectSameDayTransitions(
+  initialEndMs: number | undefined,
+  isSameDate: (ms: number) => boolean,
+  queryAtJd: (jd: number) => { name: string; endJd: number },
+  maxSteps: number = 2,
+): NextPanchangaTransition[] {
+  const result: NextPanchangaTransition[] = [];
+  let currentEnd = initialEndMs;
+
+  for (let step = 0; step < maxSteps; step++) {
+    if (currentEnd === undefined || !Number.isFinite(currentEnd) || !isSameDate(currentEnd)) {
+      break;
+    }
+    const probeJd = (currentEnd + 60_000) / 86_400_000 + 2440587.5;
+    const next = queryAtJd(probeJd);
+    const nextEndMs = Number.isFinite(next.endJd)
+      ? (next.endJd - 2440587.5) * 86_400_000
+      : undefined;
+    result.push({ name: next.name, end: nextEndMs });
+    currentEnd = nextEndMs;
+  }
+  return result;
+}
+
+/** Compute follow-up Panchanga transitions that begin on the same calendar date after Sunrise. */
+export function computeSameDayTransitions(
+  panchang: PanchangSnapshot,
+  ayanamsha: AyanamshaMode,
+  isSameDate: (ms: number) => boolean,
+): SameDayPanchangaTransitions {
+  return {
+    tithi: collectSameDayTransitions(panchang.tithi.end, isSameDate, (jd) => {
+      const t = engine.calculate_tithi(jd);
+      try {
+        return { name: formatTithiLabel(t.index, t.name), endJd: engine.tithi_end_time(jd) };
+      } finally {
+        t.free();
+      }
+    }),
+    nakshatra: collectSameDayTransitions(panchang.nakshatra.end, isSameDate, (jd) => {
+      const n = engine.calculate_nakshatra(jd, ayanamsha);
+      try {
+        return { name: n.name, endJd: engine.nakshatra_end_time(jd, ayanamsha) };
+      } finally {
+        n.free();
+      }
+    }),
+    yoga: collectSameDayTransitions(panchang.yoga.end, isSameDate, (jd) => {
+      const y = engine.calculate_yoga(jd, ayanamsha);
+      try {
+        return { name: y.name, endJd: engine.yoga_end_time(jd, ayanamsha) };
+      } finally {
+        y.free();
+      }
+    }),
+    karana: collectSameDayTransitions(panchang.karana.end, isSameDate, (jd) => {
+      const k = engine.calculate_karana(jd);
+      try {
+        return { name: k.name, endJd: engine.karana_end_time(jd) };
+      } finally {
+        k.free();
+      }
+    }),
+  };
+}
+
 export interface BirthPanchanga {
   tithi: { name: string; index: number; paksha: "Shukla" | "Krishna"; displayName: string };
   vara: { name: string; index: number; displayName: string };

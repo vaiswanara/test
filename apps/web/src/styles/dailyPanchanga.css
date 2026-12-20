@@ -51,27 +51,29 @@
 .controls-row {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  flex-wrap: nowrap;
+  gap: 0.35rem;
 }
 
 .date-navigator-group {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  flex: 1;
+  gap: 0.28rem;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .btn-date-nav {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 30px;
+  height: 34px;
   background: var(--bg-input, #f8fafc);
   border: 1px solid var(--border-color, #cbd5e1);
-  border-radius: 10px;
+  border-radius: 8px;
   color: var(--text-primary, #334155);
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.16s ease;
@@ -91,19 +93,27 @@
 
 .control-input-group {
   flex: 1;
+  min-width: 0;
+}
+
+.time-input-group {
+  flex: 0 0 auto;
+  width: 96px;
 }
 
 .date-input,
 .time-input {
   width: 100%;
-  padding: 0.65rem 0.75rem;
-  font-size: 0.95rem;
+  height: 34px;
+  padding: 0.38rem 0.35rem;
+  font-size: 0.85rem;
   font-weight: 600;
   font-family: inherit;
+  text-align: center;
   color: var(--text-primary, #1e293b);
   background: var(--bg-input, #f8fafc);
   border: 1px solid var(--border-color, #cbd5e1);
-  border-radius: 10px;
+  border-radius: 8px;
   outline: none;
   box-sizing: border-box;
   transition: border-color 0.2s, box-shadow 0.2s;
@@ -120,13 +130,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   background: transparent;
   border: none;
   border-radius: 50%;
   color: inherit;
-  font-size: 1.4rem;
+  font-size: 1.2rem;
   cursor: pointer;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease;
   box-shadow: none;
@@ -191,8 +201,8 @@
 .inauspicious-card-section {
   background: var(--bg-surface, #ffffff);
   border: 1px solid var(--border-color, #e2e8f0);
-  border-radius: 18px;
-  padding: 1.15rem 1.35rem;
+  border-radius: 16px;
+  padding: 0.9rem 0.95rem;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
 }
 
@@ -261,14 +271,26 @@
   padding-top: 0.35rem;
 }
 
-/* Clean Single Row Layout for Panchanga & Inauspicious Times (Full space utilized) */
+/* Mobile-First Single-Column Stacked Layout for Panchanga Details */
 .panchanga-row {
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
   padding: 0.6rem 0;
-  border-bottom: 1px dashed var(--border-subtle, #f1f5f9);
-  font-size: 0.96rem;
-  line-height: 1.5;
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
+  font-size: 1.06rem;
+  line-height: 1.45;
+}
+
+.panchanga-row.panchanga-row--inline {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.panchanga-row.panchanga-row--inline .panchanga-label {
+  min-width: auto;
 }
 
 .panchanga-row:last-of-type {
@@ -277,10 +299,9 @@
 
 /* Red Bold Labels as explicitly requested by user */
 .panchanga-label {
-  font-size: 0.96rem;
+  font-size: 1.06rem;
   font-weight: 700;
   color: #dc2626; /* Clean Crimson Red */
-  min-width: 122px;
   flex-shrink: 0;
 }
 
@@ -290,13 +311,27 @@
 
 .panchanga-value {
   color: var(--text-primary, #0f172a);
-  font-size: 0.98rem;
+  font-size: 1.06rem;
   flex: 1;
+  min-width: 0;
   word-break: break-word;
+}
+
+.panchanga-value-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.4rem;
+  line-height: 1.45;
+}
+
+.panchanga-next-line {
+  margin-top: 0.2rem;
 }
 
 .panchanga-name {
   font-weight: 700;
+  font-size: 1.06rem;
   color: #1d4ed8; /* Beautiful Royal Sapphire Blue */
 }
 
@@ -305,9 +340,86 @@
 }
 
 .panchanga-end-time {
-  font-size: 0.88rem;
+  font-size: 0.96rem;
   font-weight: 500;
   color: #64748b;
+  white-space: nowrap;
+}
+
+/* Desktop Matrix Card Grid (>= 768px) */
+@media (min-width: 768px) {
+  .daily-panchanga-content-container {
+    max-width: 900px;
+  }
+
+  .panchanga-details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.75rem;
+    padding-top: 0.85rem;
+  }
+
+  .strength-card-section .strength-bala-list,
+  .inauspicious-card-section .card-section-content {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding-top: 0.85rem;
+  }
+
+  .panchanga-details-grid .panchanga-row,
+  .panchanga-details-grid .panchanga-row.panchanga-row--inline,
+  .inauspicious-card-section .panchanga-row,
+  .strength-card-section .strength-bala-list .bala-card-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    padding: 0.8rem 0.95rem;
+    background: var(--bg-input, #f8fafc);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+
+  [data-theme="dark"] .panchanga-details-grid .panchanga-row,
+  [data-theme="dark"] .inauspicious-card-section .panchanga-row,
+  [data-theme="dark"] .strength-card-section .strength-bala-list .bala-card-item {
+    background: rgba(30, 41, 59, 0.55);
+    border-color: #334155;
+  }
+}
+
+@media (max-width: 420px) {
+  .controls-row {
+    gap: 0.25rem;
+  }
+
+  .date-navigator-group {
+    gap: 0.2rem;
+  }
+
+  .btn-date-nav {
+    width: 26px;
+    height: 32px;
+    font-size: 0.9rem;
+  }
+
+  .time-input-group {
+    width: 84px;
+  }
+
+  .date-input,
+  .time-input {
+    height: 32px;
+    padding: 0.3rem 0.2rem;
+    font-size: 0.78rem;
+  }
+
+  .refresh-now-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 1.05rem;
+  }
 }
 
 [data-theme="dark"] .panchanga-end-time {
@@ -413,8 +525,8 @@
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
-  padding: 0.85rem 0;
-  border-bottom: 1px dashed var(--border-subtle, #f1f5f9);
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
   width: 100%;
 }
 
@@ -433,13 +545,13 @@
 }
 
 .bala-item-label {
-  font-size: 1rem;
+  font-size: 1.06rem;
   font-weight: 700;
   color: var(--text-primary, #334155);
 }
 
 .bala-item-badge {
-  font-size: 1.05rem;
+  font-size: 1.06rem;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
@@ -457,32 +569,33 @@
 }
 
 .bala-item-desc {
-  font-size: 0.92rem;
+  font-size: 1.06rem;
   font-weight: 600;
   color: #475569;
   text-align: left;
   margin-top: 0.35rem;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .bala-item-transit {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
   text-align: left;
-  margin-top: 0.45rem;
-  gap: 0.15rem;
+  margin-top: 0.4rem;
 }
 
 .transit-label-text {
-  font-size: 0.88rem;
+  font-size: 1.06rem;
   font-weight: 700;
   color: #7c3aed; /* Purple */
   text-align: left;
 }
 
 .transit-date-text {
-  font-size: 0.95rem;
+  font-size: 1.06rem;
   font-weight: 800;
   color: #7c3aed; /* Purple */
   text-align: left;

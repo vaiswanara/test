@@ -6,29 +6,17 @@
 
 ## 2026-12-20
 
-### 09:17 IST — [Modified] Add Optional Custom Destination Prompt to `backup.bat`
-- **Files:** `backup.bat`
-- **Change:** Updated `backup.bat` to prompt for an optional custom backup folder path at runtime while defaulting to `..\e-Jataka-Backups` when pressing Enter.
+### 22:45 IST — [Fixed] CSS Specificity for Desktop 2x2 Strength Matrix
+- **Files:** `apps/web/src/styles/dailyPanchanga.css`
+- **Change:** Increased selector specificity (`.strength-card-section .strength-bala-list`) inside the `@media (min-width: 768px)` block so the 2x2 desktop card grid is not overridden by the later single-column `.strength-bala-list` flex rule.
 
-### 09:10 IST — [Added] One-Click Local Project Backup Script (`backup.bat`)
-- **Files:** `backup.bat`
-- **Change:** Added `backup.bat` in the repository root to create timestamped local backups in `..\e-Jataka-Backups\e-Jataka_<timestamp>` (preserving `.git` history while skipping rebuildable caches `node_modules`, `target`, `dist`, and `.vite`).
+### 22:22 IST — [Added] Same-Day Next Panchanga Transitions in Daily Panchanga Details
+- **Files:** `apps/web/src/engine/panchangam.ts`, `apps/web/src/components/DailyPanchangaPage.tsx`, `apps/web/src/styles/dailyPanchanga.css`
+- **Change:** Added `computeSameDayTransitions` in `panchangam.ts` and updated `DailyPanchangaPage` to display follow-up Tithi, Nakshatra, Yoga, and Karana transitions (with end times) aligned directly below the Sunrise entry whenever a transition occurs on the same calendar date.
 
-### 09:03 IST — [Modified] Expand `AGENTS.md` with Governance, Jyotisha & Local-First Rules
-- **Files:** `AGENTS.md`
-- **Change:** Integrated main branch protection, Jyotisha authenticity safeguards, semantic version/tag synchronization, local-first & backup policies, strict QA rules, owner/agent role split, anti-loop `VERSION_LOG.md` guidelines, and a 9-point Telugu completion report template into `AGENTS.md`.
-
-### 08:52 IST — [Modified] Enforce Telugu Script for Owner Communication & `VERSION_LOG.md`
-- **Files:** `AGENTS.md`, `VERSION_LOG.md`
-- **Change:** Updated `AGENTS.md` so all AI agents communicate with the owner exclusively in Telugu script (without affecting app UI/code or `CHANGELOG.md`), and converted `VERSION_LOG.md` entries to plain-language Telugu script.
-
-### 08:46 IST — [Added] Plain-Language `VERSION_LOG.md` & Agent Logging Rule
-- **Files:** `VERSION_LOG.md`, `AGENTS.md`
-- **Change:** Created `VERSION_LOG.md` to record all Git actions (`commit`, `merge`, `tag`, `restore`, `revert`, `reset`) in layman-friendly language, and added Rule G to `AGENTS.md` requiring AI agents to keep it updated.
-
-### 08:33 IST — [Added] Project AI & Git Versioning Guide (`AGENTS.md`)
-- **Files:** `AGENTS.md`
-- **Change:** Added `AGENTS.md` in the repository root defining a safe, layman-friendly Git workflow (feature branches, clean save-point commits, version tags, and non-destructive rules), verification commands, and changelog requirements for AI agents.
+### 22:15 IST — [Fixed] Real-Time Sankalpa Panchanga, Sunrise-Based Vedic Vara & Daily Panchanga Time Picker
+- **Files:** `apps/web/src/lib/panchangaMath.ts`, `apps/web/src/components/SankalpaModal.tsx`, `apps/web/src/components/DailyPanchangaPage.tsx`, `apps/web/src/components/SankalpaPage.tsx`, `apps/web/src/styles/dailyPanchanga.css`
+- **Change:** Updated `SankalpaModal` to use `instantPanchanga` for Tithi, Paksha, and Yoga (matching Nakshatra and Karana at the selected/current time instead of Sunrise), added `computeVedicWeekday` in `panchangaMath.ts` so Sankalpa Vaara follows Sunrise-to-Sunrise rather than midnight, and added a time input in `DailyPanchangaPage` (and time display in `SankalpaModal` footer).
 
 ## 2026-12-17
 

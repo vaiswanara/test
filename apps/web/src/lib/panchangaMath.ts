@@ -401,6 +401,17 @@ export function calculateVedicCalendarDetails(
   };
 }
 
+export function computeVedicWeekday(
+  civilWeekday: number,
+  epochMs: number,
+  sunriseMs: number | undefined,
+): number {
+  if (sunriseMs !== undefined && Number.isFinite(sunriseMs) && epochMs < sunriseMs) {
+    return (civilWeekday + 6) % 7;
+  }
+  return civilWeekday;
+}
+
 export function calculatePanchangaDay(date: string, time: string, city: City, ayanamsha: AyanamshaMode) {
   const calendarDate = new Date(`${date}T12:00:00Z`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(calendarDate.getTime())
@@ -416,6 +427,7 @@ export function calculatePanchangaDay(date: string, time: string, city: City, ay
   const planets = computePlanets(jd, ayanamsha);
   const moon = planets.find(({ name }) => name === "Moon");
   const weekday = calendarDate.getUTCDay();
+  const vedicWeekday = computeVedicWeekday(weekday, epoch, panchang.sunrise);
   const varjyam = moon ? calculateVarjyamDetails(jd, epoch, moon.longitude, ayanamsha) : null;
   const durmuhurthas = calculateDurmuhurthaWindows(panchang.sunrise, panchang.sunset, weekday);
   const vedicCalendar = calculateVedicCalendarDetails(panchang, year, month, day, ayanamsha);
@@ -429,7 +441,7 @@ export function calculatePanchangaDay(date: string, time: string, city: City, ay
 
   return {
     panchang, vedicCalendar, masa: vedicCalendar.masa, formattedTithi, varjyam,
-    durmuhurthas, planets, city, date, weekday, jd, epoch, ayanamsha,
+    durmuhurthas, planets, city, date, weekday, vedicWeekday, jd, epoch, ayanamsha,
   };
 }
 

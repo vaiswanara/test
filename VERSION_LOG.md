@@ -14,6 +14,34 @@
 
 ## 2026-12-20
 
+### 22:46 IST — COMBINE (`merge`): `fix/sankalpa-realtime-panchanga` ను `main` లోకి కలపడం & GitHub Push
+- **బ్రాంచ్ / ఐడీ:** `main` (`fix/sankalpa-realtime-panchanga` నుండి మెర్జ్)
+- **ఏం జరిగింది & ఎందుకు:** యజమాని Real-time Sankalpa పంచాంగం, సూర్యోదయ ఆధారిత వైదిక వారం, ఒకే రోజు మారే తదుపరి అంగాలు, మరియు మొబైల్/డెస్క్‌టాప్ Daily Panchanga UI మార్పులను పరీక్షించి ఆమోదించిన తర్వాత `main` లోకి Merge చేసి GitHub (`origin`) కు Push చేశాము.
+
+### 22:45 IST — SAVE (`commit`): `Fix CSS specificity for desktop 2x2 Strength matrix`
+- **బ్రాంచ్ / ఐడీ:** `fix/sankalpa-realtime-panchanga`
+- **ఏం జరిగింది & ఎందుకు:** డెస్క్‌టాప్ వ్యూలో Strength కార్డులు ఒకే వరుసలో రాకుండా, పక్కపక్కనే 2x2 Matrix లో కనిపించేలా CSS specificity ని సరిచేసి సేవ్ చేశాము.
+
+### 22:40 IST — SAVE (`commit`): `Increase Daily Panchanga text size uniformly (+20%) and add 2x2 desktop matrix`
+- **బ్రాంచ్ / ఐడీ:** `fix/sankalpa-realtime-panchanga`
+- **ఏం జరిగింది & ఎందుకు:** Daily Panchanga పేజీ అంతటా (సెక్షన్ హెడర్లు తప్ప) ఫాంట్ సైజును ఒకే విధంగా 20% (`1.06rem`) పెంచాము, మరియు డెస్క్‌టాప్ వ్యూలో Strength మరియు Inauspicious Times విభాగాలను 2x2 Matrix కార్డులుగా అమర్చి సేవ్ చేశాము.
+
+### 22:36 IST — SAVE (`commit`): `Add mobile single-column and desktop matrix card views to Daily Panchanga`
+- **బ్రాంచ్ / ఐడీ:** `fix/sankalpa-realtime-panchanga`
+- **ఏం జరిగింది & ఎందుకు:** Daily Panchanga లో నక్షత్ర పాదం (`- 2`) తీసివేసి, మొబైల్‌లో శుభ్రమైన సింగిల్-కాలమ్ (లేబుల్ పైన, విలువలు క్రింద; Vaara/Sunrise/Sunset ఒకే లైన్‌లో) మరియు డెస్క్‌టాప్‌లో ప్రతి పంచాంగ అంశాన్ని అందమైన Matrix కార్డులుగా చూపించేలా మార్పులు చేసి సేవ్ చేశాము. Strength లో `Next stable ...` తేదీ కూడా ఒకే లైన్‌లో వచ్చేలా చేశాము.
+
+### 22:30 IST — SAVE (`commit`): `Polish Daily Panchanga single-row controls and uniform layout`
+- **బ్రాంచ్ / ఐడీ:** `fix/sankalpa-realtime-panchanga`
+- **ఏం జరిగింది & ఎందుకు:** Daily Panchanga లో Date మరియు Time ఫీల్డ్స్, బటన్లు అన్నీ ఒకే వరుసలో (Center alignment తో) అందంగా కనిపించేలా చేశాము. అలాగే Panchanga Details లో అనవసర ఖాళీలను తగ్గించి, ప్రతి అంగం + ముగింపు సమయం ఒకే లైన్‌లో, వరుసల మధ్య సన్నని విభజన రేఖతో (separator) ప్రొఫెషనల్‌గా కనిపించేలా CSS ను మెరుగుపరిచాము.
+
+### 22:22 IST — SAVE (`commit`): `Show same-day follow-up Tithi, Nakshatra, Yoga, Karana with end times in Daily Panchanga`
+- **బ్రాంచ్ / ఐడీ:** `fix/sankalpa-realtime-panchanga`
+- **ఏం జరిగింది & ఎందుకు:** Daily Panchanga లోని Panchanga Details విభాగంలో సూర్యోదయ తిథి, నక్షత్రం, యోగం, కరణం అదే రోజు మారితే, వాటి తరువాతి అంగాలను (ముగింపు సమయాలతో సహా) అదే వరుస alignment తో క్రింది లైన్‌లో చూపించేలా `computeSameDayTransitions` మరియు UI మార్పులను జతచేశాము.
+
+### 22:15 IST — SAVE (`commit`): `Fix real-time Sankalpa Panchanga, Sunrise-based Vedic Vaara, and Daily Panchanga time display`
+- **బ్రాంచ్ / ఐడీ:** `fix/sankalpa-realtime-panchanga`
+- **ఏం జరిగింది & ఎందుకు:** Sankalpa Popup లో తిథి, పక్షం మరియు యోగం సూర్యోదయ సమయం కాకుండా ప్రస్తుత/ఎంచుకున్న సమయం (Real-time) ప్రకారం చూపించేలా సవరించాము. అలాగే వారం (Vaara) అర్ధరాత్రి 12 గంటలకు కాకుండా సూర్యోదయం ఆధారంగా మారేలా `computeVedicWeekday` చేర్చాము, మరియు Daily Panchanga లో తేదీతో పాటు సమయం (`time`) చూపించి మార్చుకునే వీలు కల్పించాము.
+
 ### 09:20 IST — COMBINE (`merge`): `feature/backup-script` ను `main` లోకి కలపడం
 - **బ్రాంచ్ / ఐడీ:** `main` (`feature/backup-script` నుండి మెర్జ్)
 - **ఏం జరిగింది & ఎందుకు:** యజమాని `backup.bat` (ఒకే క్లిక్ స్థానిక బ్యాకప్ మరియు కస్టమ్ ఫోల్డర్ ఎంపిక) ను పరీక్షించి ఆమోదించిన తర్వాత, `feature/backup-script` బ్రాంచ్‌ను సురక్షితంగా ప్రధాన `main` బ్రాంచ్‌లో కలిపాము.
