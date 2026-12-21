@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 10:37 IST — COMBINE (`merge`): `perf/pwa-precache` ను `main` లోకి కలపడం & GitHub Push
+- **బ్రాంచ్ / ఐడీ:** `main` (`b8bf47e`, `perf/pwa-precache` నుండి మెర్జ్)
+- **ఏం జరిగింది & ఎందుకు:** PWA precache ను కేవలం App Shell + `JatakaPage` + `DailyPanchangaPage` కు పరిమితం చేయడం మరియు 100-entry runtime cache limit మార్పులను యజమాని పరీక్షించి ఆమోదించిన తర్వాత `main` లోకి Merge చేసి GitHub (`origin`) కు Push చేశాము.
+
 ### 10:30 IST — SAVE (`commit`): `Trim PWA precache to App Shell + core pages and add 100-entry runtime cache limit`
 - **బ్రాంచ్ / ఐడీ:** `perf/pwa-precache`
 - **ఏం జరిగింది & ఎందుకు:** `sw.js` precache నుండి `jsPDF`, `html2canvas`, `chakra.webp`, `lessons.json`, ఇతర lazy chunks ను తీసేసి కేవలం App Shell, `DailyPanchangaPage`, `JatakaPage`, మరియు core engine మాత్రమే precache అయ్యేలా మార్చాము; runtime cache కు 100 entries limit పెట్టి `serviceWorker.test.mjs` అప్‌డేట్ చేసి సేవ్ చేశాము.
