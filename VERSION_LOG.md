@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 11:57 IST — COMBINE (`merge`): `fix/ios-print-preview` ను `main` లోకి కలపడం & GitHub Push
+- **బ్రాంచ్ / ఐడీ:** `main` (`e5b15df`, `fix/ios-print-preview` నుండి మెర్జ్)
+- **ఏం జరిగింది & ఎందుకు:** iOS Safari Print Preview లో text-size inflation వల్ల Panchanga, Dasha, Ashtakavarga, Footer పంక్తులు ఒకదానిపై ఒకటి పడే సమస్యను సరిచేసి, యజమాని ఆమోదంతో `main` లోకి Merge చేసి GitHub (`origin`) కు Push చేశాము.
+
 ### 11:49 IST — SAVE (`commit`): `Prevent iOS Safari text-size inflation and overlap in print preview`
 - **బ్రాంచ్ / ఐడీ:** `fix/ios-print-preview`
 - **ఏం జరిగింది & ఎందుకు:** iOS Safari లో Print Preview లోపల Panchanga, Dasha/Ashtakavarga శీర్షికలు, Footer text ను బ్రౌజర్ ఆటోమేటిక్‌గా పెద్దవి చేసి ఒకదానిపై ఒకటి పడేలా చేస్తోంది; `.print-page` పై `-webkit-text-size-adjust: 100%` మరియు Panchanga box పై `height: auto`, `line-height: 1.5` చేర్చి సేవ్ చేశాము.
