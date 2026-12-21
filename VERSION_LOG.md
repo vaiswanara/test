@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 09:09 IST — COMBINE (`merge`): `fix/security-and-data-protection` ను `main` లోకి కలపడం
+- **బ్రాంచ్ / ఐడీ:** `main` (`9046180`, `fix/security-and-data-protection` నుండి మెర్జ్)
+- **ఏం జరిగింది & ఎందుకు:** భద్రత, `_headers`, CORS, Google Drive sync, Master Backup & Restore, మరియు profiles/cities validation మార్పులను యజమాని పరీక్షించి ఆమోదించిన తర్వాత `main` లోకి Merge చేశాము.
+
 ### 09:02 IST — SAVE (`commit`): `Surface exact Google Drive API error reason and message on 403/failures`
 - **బ్రాంచ్ / ఐడీ:** `fix/security-and-data-protection`
 - **ఏం జరిగింది & ఎందుకు:** Google Drive API నుండి `403` (లేదా ఇతర HTTP errors) వచ్చినప్పుడు ఖచ్చితమైన కారణం (`reason` మరియు `message`) UI లో కనిపించేలా `formatDriveHttpError()` చేర్చాము; అలాగే `insufficientPermissions` అయితే token క్లియర్ అయ్యేలా చేసి unit test తో పరీక్షించాము.
