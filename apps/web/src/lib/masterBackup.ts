@@ -4,7 +4,7 @@
 // ---------------------------------------------------------------------------
 
 import { CUSTOM_CITIES_STORAGE_KEY } from "../engine/cities";
-import { writeMirroredStorage } from "./indexedDbStore";
+import { isMirroredStorageKey, removeMirroredStorage, writeMirroredStorage } from "./indexedDbStore";
 import {
   BIRTH_PROFILE_TOMBSTONES_KEY,
   BIRTH_PROFILES_STORAGE_KEY,
@@ -407,32 +407,14 @@ export function applyMasterBackupPayload(
     assertValidJsonStringField(data.customCities, "customCities");
     assertValidJsonStringField(data.profileCategories, "profileCategories");
 
-    const snapshotKeys = [
-      "ejataka-settings",
-      BIRTH_PROFILES_STORAGE_KEY,
-      BIRTH_PROFILE_TOMBSTONES_KEY,
-      "ejataka-panchanga-tables",
-      "ejataka-global-notes",
-      "ejataka-eclipse-events",
-      "ejataka-chart-options",
-      "ejataka-theme",
-      "ejataka-collapsed-sections",
-      "epata_progress",
-      "epata_bookmarks",
-      "epata_last_playlist",
-      "epata_last_lesson_id",
-      "ejataka-match-finder-profiles",
-      "ejataka-match-finder-active-profile",
-      MATRIMONY_BOOKS_STORAGE_KEY,
-      "ejataka-matrimony-books-tombstones",
-      "ejataka-consultation-notes-v1",
-      "ejataka-workspace-presets-v1",
-      CUSTOM_CITIES_STORAGE_KEY,
-      PROFILE_CATEGORIES_STORAGE_KEY,
-    ];
-    const snapshot = new Map<string, string | null>();
-    for (const k of snapshotKeys) {
-      snapshot.set(k, localStorage.getItem(k));
+    // Snapshot ALL existing localStorage keys (covers dynamic finder/analyzer/match keys too)
+    const snapshot = new Map<string, string>();
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k !== null) {
+        const v = localStorage.getItem(k);
+        if (v !== null) snapshot.set(k, v);
+      }
     }
 
     try {
@@ -498,12 +480,30 @@ export function applyMasterBackupPayload(
         writeMirroredStorage("ejataka-workspace-presets-v1", data.workspacePresets);
       }
     } catch (err) {
+      // Remove any keys created during the failed restore
+      const currentKeys: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k !== null) currentKeys.push(k);
+      }
+      for (const k of currentKeys) {
+        if (!snapshot.has(k)) {
+          try {
+            if (isMirroredStorageKey(k)) {
+              removeMirroredStorage(k);
+            } else {
+              localStorage.removeItem(k);
+            }
+          } catch { }
+        }
+      }
+      // Restore all previous keys (including IndexedDB mirror)
       for (const [k, prevVal] of snapshot.entries()) {
         try {
-          if (prevVal === null) {
-            localStorage.removeItem(k);
-          } else {
+          if (isMirroredStorageKey(k)) {
             writeMirroredStorage(k, prevVal);
+          } else {
+            localStorage.setItem(k, prevVal);
           }
         } catch { }
       }

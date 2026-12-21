@@ -3,7 +3,7 @@ const DRIVE_FILE_ID_RE = /^[a-zA-Z0-9_-]{10,120}$/;
 function isAllowedOrigin(origin, requestOrigin) {
   if (!origin) return false;
   if (origin === requestOrigin) return true;
-  if (/^https:\/\/([a-z0-9-]+\.)?e-jataka\.pages\.dev$/i.test(origin)) return true;
+  if (/^https:\/\/([a-z0-9-]+\.)?ejataka\.pages\.dev$/i.test(origin)) return true;
   if (/^https:\/\/(www\.)?ejataka\.(com|in|org)$/i.test(origin)) return true;
   if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true;
   return false;

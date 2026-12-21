@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 08:06 IST — SAVE (`commit`): `Fix CSP worker-src & bundled PDF worker, ejataka.pages.dev CORS domain, and full-key restore rollback`
+- **బ్రాంచ్ / ఐడీ:** `fix/security-and-data-protection`
+- **ఏం జరిగింది & ఎందుకు:** CSP లో `worker-src 'self' blob:` మరియు `PdfViewerModal.jsx` లో bundled worker వాడేలా మార్చాము, `fetch-profile.js` లో `ejataka.pages.dev` డొమైన్‌కు CORS సరిచేశాము, అలాగే Master Restore rollback లో అన్ని `localStorage` keys తో పాటు IndexedDB mirror కూడా సరిగ్గా పునరుద్ధరించబడేలా చేసి సేవ్ చేశాము.
+
 ### 07:55 IST — SAVE (`commit`): `Harden security headers, Drive token storage, backup/restore, and profile/city validation`
 - **బ్రాంచ్ / ఐడీ:** `fix/security-and-data-protection`
 - **ఏం జరిగింది & ఎందుకు:** `sandesh.php` తొలగింపు, `epata-admin.html` మరియు `.vs/` ను Git tracking నుండి వేరు చేయడం, `.gitignore` లో `*.key`/`*.pem`/backups చేర్చడం, Cloudflare `_headers` (CSP, HSTS, security headers), `fetch-profile.js` CORS పరిమితి, Google Drive token ను కేవలం RAM లోనే ఉంచడం, `masterBackup.ts` లో custom cities/categories & atomic restore validation, మరియు profiles/cities validation + unknown city warning లను జోడించి సేవ్ చేశాము.
