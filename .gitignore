@@ -27,6 +27,13 @@ apps/web/public/.live-classes-*
 .env
 .env.*
 !.env.example
+*.key
+*.pem
+
+# Local-only admin & backup files
+epata-admin.html
+**/.ejataka-backups/
+backups/
 
 # Operating System files
 .DS_Store
@@ -35,6 +42,7 @@ desktop.ini
 ehthumbs.db
 
 # IDE & Editor files
+.vs/
 .idea/
 *.swp
 *.swo

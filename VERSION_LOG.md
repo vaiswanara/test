@@ -12,6 +12,24 @@
 
 ---
 
+## 2026-12-21
+
+### 09:02 IST — SAVE (`commit`): `Surface exact Google Drive API error reason and message on 403/failures`
+- **బ్రాంచ్ / ఐడీ:** `fix/security-and-data-protection`
+- **ఏం జరిగింది & ఎందుకు:** Google Drive API నుండి `403` (లేదా ఇతర HTTP errors) వచ్చినప్పుడు ఖచ్చితమైన కారణం (`reason` మరియు `message`) UI లో కనిపించేలా `formatDriveHttpError()` చేర్చాము; అలాగే `insufficientPermissions` అయితే token క్లియర్ అయ్యేలా చేసి unit test తో పరీక్షించాము.
+
+### 08:52 IST — SAVE (`commit`): `Persist Google Drive token and expiry in localStorage with 401 cleanup and tests`
+- **బ్రాంచ్ / ఐడీ:** `fix/security-and-data-protection`
+- **ఏం జరిగింది & ఎందుకు:** Google Drive token మరియు expiry ని మళ్లీ `localStorage` లో సేవ్ చేసి, గడువు లోపు యాప్ తెరిస్తే పాపప్ లేకుండా auto-sync అయ్యేలా, గడువు దాటితే `needs-reauth` చూపించి saved email hint తో reconnect అయ్యేలా, మరియు `401`/Disconnect వద్ద token క్లియర్ అయ్యేలా మార్చి unit tests తో పరీక్షించి సేవ్ చేశాము.
+
+### 08:06 IST — SAVE (`commit`): `Fix CSP worker-src & bundled PDF worker, ejataka.pages.dev CORS domain, and full-key restore rollback`
+- **బ్రాంచ్ / ఐడీ:** `fix/security-and-data-protection`
+- **ఏం జరిగింది & ఎందుకు:** CSP లో `worker-src 'self' blob:` మరియు `PdfViewerModal.jsx` లో bundled worker వాడేలా మార్చాము, `fetch-profile.js` లో `ejataka.pages.dev` డొమైన్‌కు CORS సరిచేశాము, అలాగే Master Restore rollback లో అన్ని `localStorage` keys తో పాటు IndexedDB mirror కూడా సరిగ్గా పునరుద్ధరించబడేలా చేసి సేవ్ చేశాము.
+
+### 07:55 IST — SAVE (`commit`): `Harden security headers, Drive token storage, backup/restore, and profile/city validation`
+- **బ్రాంచ్ / ఐడీ:** `fix/security-and-data-protection`
+- **ఏం జరిగింది & ఎందుకు:** `sandesh.php` తొలగింపు, `epata-admin.html` మరియు `.vs/` ను Git tracking నుండి వేరు చేయడం, `.gitignore` లో `*.key`/`*.pem`/backups చేర్చడం, Cloudflare `_headers` (CSP, HSTS, security headers), `fetch-profile.js` CORS పరిమితి, Google Drive token ను కేవలం RAM లోనే ఉంచడం, `masterBackup.ts` లో custom cities/categories & atomic restore validation, మరియు profiles/cities validation + unknown city warning లను జోడించి సేవ్ చేశాము.
+
 ## 2026-12-20
 
 ### 23:14 IST — COMBINE (`merge`): `fix/remove-daily-panchanga-time-input` ను `main` లోకి కలపడం & GitHub Push

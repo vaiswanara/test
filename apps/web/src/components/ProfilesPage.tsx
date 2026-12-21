@@ -16,7 +16,7 @@ import {
   type ProfileCategory,
   type ProfileCategoryMeta,
 } from "../lib/profiles";
-import { getAllCities, cityByKey, type City } from "../engine/cities";
+import { getAllCities, cityByKey, isKnownCityKey, type City } from "../engine/cities";
 import { readAppSettings } from "../lib/settings";
 import { CLOUD_SYNC_CHANGE_EVENT, getCloudSyncStatus, syncWithGoogleDrive, type CloudSyncStatus } from "../lib/googleDriveSync";
 import {
@@ -707,9 +707,12 @@ export default function ProfilesPage({
                   const age = calculateAge(profile.date);
                   const astro = computeProfileAstroSummary(profile);
                   const catInfo = getProfileCategoryMeta(profile.category, profileCategories);
+                  const missingCity = !profile.manualCoords && !isKnownCityKey(profile.cityKey);
                   const placeLabel = profile.manualCoords
                     ? profile.placeName || "Custom Coordinates"
-                    : cityByKey(profile.cityKey).name;
+                    : missingCity
+                      ? `${cityByKey(profile.cityKey).name} (fallback for "${profile.cityKey}")`
+                      : cityByKey(profile.cityKey).name;
 
                   const isFemale = profile.gender === "Female";
 

@@ -8,7 +8,7 @@ const DB_NAME = "ejataka-offline-db";
 const DB_VERSION = 1;
 const STORE_NAME = "kv";
 
-const MIRRORED_KEYS = [
+export const MIRRORED_KEYS = [
   "ejataka-birth-profiles",
   "ejataka-birth-profiles-tombstones",
   "ejataka-matrimony-books",
@@ -17,6 +17,12 @@ const MIRRORED_KEYS = [
   "ejataka-consultation-notes-v1",
   "ejataka-workspace-presets-v1",
 ] as const;
+
+const MIRRORED_KEY_SET = new Set<string>(MIRRORED_KEYS);
+
+export function isMirroredStorageKey(key: string): boolean {
+  return MIRRORED_KEY_SET.has(key);
+}
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
@@ -72,6 +78,20 @@ export async function idbGet(key: string): Promise<string | null> {
   }
 }
 
+export async function idbDelete(key: string): Promise<void> {
+  try {
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).delete(key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {
+    // Graceful no-op in restricted/private contexts
+  }
+}
+
 /**
  * Writes to localStorage synchronously (ignoring QuotaExceededError) and
  * mirrors asynchronously to IndexedDB for durable, high-capacity storage.
@@ -83,6 +103,16 @@ export function writeMirroredStorage(key: string, value: string): void {
     // If localStorage hits ~5MB limit, IndexedDB still preserves full data
   }
   void idbSet(key, value);
+}
+
+/**
+ * Removes a key from both localStorage and IndexedDB mirror.
+ */
+export function removeMirroredStorage(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch { }
+  void idbDelete(key);
 }
 
 /**

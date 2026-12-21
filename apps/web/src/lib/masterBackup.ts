@@ -3,11 +3,17 @@
 // Shared by Settings (Manual Master Backup/Restore) and Google Drive Cloud Sync
 // ---------------------------------------------------------------------------
 
-import { writeMirroredStorage } from "./indexedDbStore";
+import { CUSTOM_CITIES_STORAGE_KEY } from "../engine/cities";
+import { isMirroredStorageKey, removeMirroredStorage, writeMirroredStorage } from "./indexedDbStore";
 import {
+  BIRTH_PROFILE_TOMBSTONES_KEY,
+  BIRTH_PROFILES_STORAGE_KEY,
   mergeBirthProfilesWithSync,
+  PROFILE_CATEGORIES_CHANGE_EVENT,
+  PROFILE_CATEGORIES_STORAGE_KEY,
   readBirthProfiles,
   readProfileTombstones,
+  writeProfileTombstones,
 } from "./profiles";
 import {
   createFinderBackup,
@@ -74,6 +80,8 @@ export interface MasterBackupPayload {
     matrimonyBookTombstones?: Record<string, number>;
     consultationNotes?: string | null;
     workspacePresets?: string | null;
+    customCities?: string | null;
+    profileCategories?: string | null;
   };
 }
 
@@ -281,6 +289,8 @@ export function buildMasterBackupPayload(): MasterBackupPayload {
     matrimonyBookTombstones: readMatrimonyBookTombstones(),
     consultationNotes: localStorage.getItem("ejataka-consultation-notes-v1"),
     workspacePresets: localStorage.getItem("ejataka-workspace-presets-v1"),
+    customCities: localStorage.getItem(CUSTOM_CITIES_STORAGE_KEY),
+    profileCategories: localStorage.getItem(PROFILE_CATEGORIES_STORAGE_KEY),
   };
 
   const moduleTimestamps = refreshAndGetModuleTimestamps({
@@ -300,6 +310,8 @@ export function buildMasterBackupPayload(): MasterBackupPayload {
     jatakaAnalyzer: JSON.stringify(data.jatakaAnalyzer ?? null),
     consultationNotes: data.consultationNotes ?? null,
     workspacePresets: data.workspacePresets ?? null,
+    customCities: data.customCities ?? null,
+    profileCategories: data.profileCategories ?? null,
   });
 
   return {
@@ -338,6 +350,18 @@ export interface ApplyMasterBackupResult {
  * - mode = "replace": full restore (used by Settings -> Master Restore)
  * - mode = "merge": two-way LWW merge (used by Google Drive Cloud Sync)
  */
+function assertValidJsonStringField(value: unknown, fieldName: string): void {
+  if (value === undefined || value === null) return;
+  if (typeof value !== "string") {
+    throw new Error(`Invalid master backup format: "${fieldName}" must be a JSON string.`);
+  }
+  try {
+    JSON.parse(value);
+  } catch {
+    throw new Error(`Invalid master backup format: "${fieldName}" contains malformed JSON.`);
+  }
+}
+
 export function applyMasterBackupPayload(
   parsed: unknown,
   options?: {
@@ -346,7 +370,18 @@ export function applyMasterBackupPayload(
     onEclipseEventsApplied?: (rawEclipse: string) => void;
   }
 ): ApplyMasterBackupResult {
-  if (!parsed || typeof parsed !== "object" || !("data" in parsed) || !(parsed as { data: unknown }).data) {
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("Invalid master backup format: Expected a JSON object.");
+  }
+
+  const candidate = parsed as Record<string, unknown>;
+  if (candidate.appName !== "e-Jataka" || candidate.type !== "master-backup") {
+    throw new Error("Invalid master backup format: Unrecognized appName or backup type.");
+  }
+  if (typeof candidate.version !== "string" || !candidate.version.trim()) {
+    throw new Error("Invalid master backup format: Missing backup version.");
+  }
+  if (!candidate.data || typeof candidate.data !== "object" || Array.isArray(candidate.data)) {
     throw new Error("Invalid master backup format: Missing data container.");
   }
 
@@ -356,52 +391,125 @@ export function applyMasterBackupPayload(
   let changedLocal = false;
 
   if (mode === "replace") {
-    if (Object.hasOwn(data, "muhurthaFinder")) restoreFinderBackup(data.muhurthaFinder);
-    if (Object.hasOwn(data, "jatakaAnalyzer")) restoreJatakaAnalyzerBackup(data.jatakaAnalyzer);
-    if (typeof data.settings === "string") {
-      localStorage.setItem("ejataka-settings", data.settings);
-      options?.onSettingsApplied?.(data.settings);
-    }
-    if (typeof data.birthProfiles === "string") {
-      localStorage.setItem("ejataka-birth-profiles", data.birthProfiles);
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new Event("ejataka-profiles-changed"));
+    assertValidJsonStringField(data.settings, "settings");
+    assertValidJsonStringField(data.birthProfiles, "birthProfiles");
+    assertValidJsonStringField(data.panchangaTables, "panchangaTables");
+    assertValidJsonStringField(data.globalNotes, "globalNotes");
+    assertValidJsonStringField(data.eclipseEvents, "eclipseEvents");
+    assertValidJsonStringField(data.chartOptions, "chartOptions");
+    assertValidJsonStringField(data.collapsedSections, "collapsedSections");
+    assertValidJsonStringField(data.epataProgress, "epataProgress");
+    assertValidJsonStringField(data.epataBookmarks, "epataBookmarks");
+    assertValidJsonStringField(data.matchProfiles, "matchProfiles");
+    assertValidJsonStringField(data.matrimonyBooks, "matrimonyBooks");
+    assertValidJsonStringField(data.consultationNotes, "consultationNotes");
+    assertValidJsonStringField(data.workspacePresets, "workspacePresets");
+    assertValidJsonStringField(data.customCities, "customCities");
+    assertValidJsonStringField(data.profileCategories, "profileCategories");
+
+    // Snapshot ALL existing localStorage keys (covers dynamic finder/analyzer/match keys too)
+    const snapshot = new Map<string, string>();
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k !== null) {
+        const v = localStorage.getItem(k);
+        if (v !== null) snapshot.set(k, v);
       }
     }
-    if (typeof data.panchangaTables === "string") localStorage.setItem("ejataka-panchanga-tables", data.panchangaTables);
-    if (typeof data.globalNotes === "string") localStorage.setItem("ejataka-global-notes", data.globalNotes);
-    if (typeof data.eclipseEvents === "string") {
-      localStorage.setItem("ejataka-eclipse-events", data.eclipseEvents);
-      options?.onEclipseEventsApplied?.(data.eclipseEvents);
-    }
-    if (typeof data.chartOptions === "string") localStorage.setItem("ejataka-chart-options", data.chartOptions);
-    if (typeof data.theme === "string") localStorage.setItem("ejataka-theme", data.theme);
-    if (typeof data.collapsedSections === "string") localStorage.setItem("ejataka-collapsed-sections", data.collapsedSections);
-    if (typeof data.epataProgress === "string") localStorage.setItem("epata_progress", data.epataProgress);
-    if (typeof data.epataBookmarks === "string") localStorage.setItem("epata_bookmarks", data.epataBookmarks);
-    if (typeof data.epataLastPlaylist === "string") localStorage.setItem("epata_last_playlist", data.epataLastPlaylist);
-    if (typeof data.epataLastLessonId === "string") localStorage.setItem("epata_last_lesson_id", data.epataLastLessonId);
-    if (Object.hasOwn(data, "matchFinder") && data.matchFinder) {
-      restoreMatchFinderFullBackup(data.matchFinder);
-    } else if (typeof data.matchProfiles === "string") {
-      localStorage.setItem("ejataka-match-finder-profiles", data.matchProfiles);
-      if (typeof data.activeMatchProfileId === "string") {
-        localStorage.setItem("ejataka-match-finder-active-profile", data.activeMatchProfileId);
+
+    try {
+      if (Object.hasOwn(data, "muhurthaFinder")) restoreFinderBackup(data.muhurthaFinder);
+      if (Object.hasOwn(data, "jatakaAnalyzer")) restoreJatakaAnalyzerBackup(data.jatakaAnalyzer);
+      if (typeof data.settings === "string") {
+        writeMirroredStorage("ejataka-settings", data.settings);
+        options?.onSettingsApplied?.(data.settings);
       }
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new Event("ejataka-match-profiles-changed"));
+      if (typeof data.birthProfiles === "string") {
+        writeMirroredStorage(BIRTH_PROFILES_STORAGE_KEY, data.birthProfiles);
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("ejataka-profiles-changed"));
+        }
       }
+      if (data.profileTombstones && typeof data.profileTombstones === "object" && !Array.isArray(data.profileTombstones)) {
+        writeProfileTombstones(data.profileTombstones);
+      }
+      if (typeof data.customCities === "string") {
+        localStorage.setItem(CUSTOM_CITIES_STORAGE_KEY, data.customCities);
+      }
+      if (typeof data.profileCategories === "string") {
+        localStorage.setItem(PROFILE_CATEGORIES_STORAGE_KEY, data.profileCategories);
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event(PROFILE_CATEGORIES_CHANGE_EVENT));
+        }
+      }
+      if (typeof data.panchangaTables === "string") localStorage.setItem("ejataka-panchanga-tables", data.panchangaTables);
+      if (typeof data.globalNotes === "string") localStorage.setItem("ejataka-global-notes", data.globalNotes);
+      if (typeof data.eclipseEvents === "string") {
+        localStorage.setItem("ejataka-eclipse-events", data.eclipseEvents);
+        options?.onEclipseEventsApplied?.(data.eclipseEvents);
+      }
+      if (typeof data.chartOptions === "string") localStorage.setItem("ejataka-chart-options", data.chartOptions);
+      if (typeof data.theme === "string") localStorage.setItem("ejataka-theme", data.theme);
+      if (typeof data.collapsedSections === "string") localStorage.setItem("ejataka-collapsed-sections", data.collapsedSections);
+      if (typeof data.epataProgress === "string") localStorage.setItem("epata_progress", data.epataProgress);
+      if (typeof data.epataBookmarks === "string") localStorage.setItem("epata_bookmarks", data.epataBookmarks);
+      if (typeof data.epataLastPlaylist === "string") localStorage.setItem("epata_last_playlist", data.epataLastPlaylist);
+      if (typeof data.epataLastLessonId === "string") localStorage.setItem("epata_last_lesson_id", data.epataLastLessonId);
+      if (Object.hasOwn(data, "matchFinder") && data.matchFinder) {
+        restoreMatchFinderFullBackup(data.matchFinder);
+      } else if (typeof data.matchProfiles === "string") {
+        localStorage.setItem("ejataka-match-finder-profiles", data.matchProfiles);
+        if (typeof data.activeMatchProfileId === "string") {
+          localStorage.setItem("ejataka-match-finder-active-profile", data.activeMatchProfileId);
+        }
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("ejataka-match-profiles-changed"));
+        }
+      }
+      if (typeof data.matrimonyBooks === "string") {
+        writeMirroredStorage(MATRIMONY_BOOKS_STORAGE_KEY, data.matrimonyBooks);
+        window.dispatchEvent(new CustomEvent(MATRIMONY_BOOKS_CHANGE_EVENT));
+      }
+      if (data.matrimonyBookTombstones && typeof data.matrimonyBookTombstones === "object" && !Array.isArray(data.matrimonyBookTombstones)) {
+        writeMirroredStorage("ejataka-matrimony-books-tombstones", JSON.stringify(data.matrimonyBookTombstones));
+      }
+      if (typeof data.consultationNotes === "string") {
+        writeMirroredStorage("ejataka-consultation-notes-v1", data.consultationNotes);
+      }
+      if (typeof data.workspacePresets === "string") {
+        writeMirroredStorage("ejataka-workspace-presets-v1", data.workspacePresets);
+      }
+    } catch (err) {
+      // Remove any keys created during the failed restore
+      const currentKeys: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k !== null) currentKeys.push(k);
+      }
+      for (const k of currentKeys) {
+        if (!snapshot.has(k)) {
+          try {
+            if (isMirroredStorageKey(k)) {
+              removeMirroredStorage(k);
+            } else {
+              localStorage.removeItem(k);
+            }
+          } catch { }
+        }
+      }
+      // Restore all previous keys (including IndexedDB mirror)
+      for (const [k, prevVal] of snapshot.entries()) {
+        try {
+          if (isMirroredStorageKey(k)) {
+            writeMirroredStorage(k, prevVal);
+          } else {
+            localStorage.setItem(k, prevVal);
+          }
+        } catch { }
+      }
+      throw err;
     }
-    if (typeof data.matrimonyBooks === "string") {
-      localStorage.setItem(MATRIMONY_BOOKS_STORAGE_KEY, data.matrimonyBooks);
-      window.dispatchEvent(new CustomEvent(MATRIMONY_BOOKS_CHANGE_EVENT));
-    }
-    if (typeof data.consultationNotes === "string") {
-      writeMirroredStorage("ejataka-consultation-notes-v1", data.consultationNotes);
-    }
-    if (typeof data.workspacePresets === "string") {
-      writeMirroredStorage("ejataka-workspace-presets-v1", data.workspacePresets);
-    }
+
     changedLocal = true;
     return { changedLocal, profilesCount: readBirthProfiles().length };
   }
@@ -428,6 +536,8 @@ export function applyMasterBackupPayload(
         epataLastLessonId: localStorage.getItem("epata_last_lesson_id"),
         matchFinder: JSON.stringify(buildMatchFinderFullBackup() ?? null),
         jatakaAnalyzer: JSON.stringify(createJatakaAnalyzerBackup() ?? null),
+        customCities: localStorage.getItem(CUSTOM_CITIES_STORAGE_KEY),
+        profileCategories: localStorage.getItem(PROFILE_CATEGORIES_STORAGE_KEY),
       });
 
   const isRemoteModuleNewer = (modKey: string): boolean => {
@@ -454,7 +564,19 @@ export function applyMasterBackupPayload(
   }
 
   if (setKeyIfMergeWins("ejataka-settings", data.settings, isRemoteModuleNewer("settings"))) {
-    if (data.settings) options?.onSettingsApplied?.(data.settings);
+    if (data.settings) {
+      writeMirroredStorage("ejataka-settings", data.settings);
+      options?.onSettingsApplied?.(data.settings);
+    }
+    changedLocal = true;
+  }
+  if (setKeyIfMergeWins(CUSTOM_CITIES_STORAGE_KEY, data.customCities ?? null, isRemoteModuleNewer("customCities"))) {
+    changedLocal = true;
+  }
+  if (setKeyIfMergeWins(PROFILE_CATEGORIES_STORAGE_KEY, data.profileCategories ?? null, isRemoteModuleNewer("profileCategories"))) {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event(PROFILE_CATEGORIES_CHANGE_EVENT));
+    }
     changedLocal = true;
   }
   if (setKeyIfMergeWins("ejataka-panchanga-tables", data.panchangaTables, isRemoteModuleNewer("panchangaTables"))) changedLocal = true;

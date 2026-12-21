@@ -4,6 +4,24 @@
 
 ---
 
+## 2026-12-21
+
+### 09:02 IST — [Modified] Surface Exact Google Drive 403/HTTP Error Details in Cloud Sync
+- **Files:** `apps/web/src/lib/googleDriveSync.ts`, `apps/web/tests/googleDriveSync.test.ts`
+- **Change:** Added `formatDriveHttpError()` to parse Google Drive API JSON error responses (`reason` and `message`) into Cloud Sync error messages (and clear cached token on `insufficientPermissions`), plus a unit test verifying 403 reason/message surfacing.
+
+### 08:52 IST — [Modified] Persist Google Drive Token & Expiry in `localStorage` with 401 Cleanup & Tests
+- **Files:** `apps/web/src/lib/googleDriveSync.ts`, `apps/web/tests/googleDriveSync.test.ts`
+- **Change:** Restored `ejataka-gdrive-token` and `ejataka-gdrive-token-exp` persistence in `localStorage` so reopening before expiry auto-syncs silently without a popup, ensured HTTP `401` across all Drive API endpoints and `disconnectGoogleDrive()` clear the stored token, and added unit tests covering pre-expiry auto-sync, post-expiry `needs-reauth` + email-hint reconnect, and `401`/disconnect cleanup.
+
+### 08:06 IST — [Fixed] Bundle PDF Worker, Fix `ejataka.pages.dev` CORS Origin & Snapshot All Keys on Restore Rollback
+- **Files:** `apps/web/public/_headers`, `apps/web/src/components/reader/PdfViewerModal.jsx`, `apps/web/functions/api/fetch-profile.js`, `functions/api/fetch-profile.js`, `apps/web/src/lib/indexedDbStore.ts`, `apps/web/src/lib/masterBackup.ts`
+- **Change:** Added `worker-src 'self' blob:` to CSP and switched `PdfViewerModal.jsx` from external CDN worker to bundled local worker; updated `fetch-profile.js` CORS regex from `e-jataka.pages.dev` to `ejataka.pages.dev`; updated `masterBackup.ts` restore rollback to snapshot all `localStorage` keys and properly clean/restore IndexedDB mirror keys via `removeMirroredStorage`.
+
+### 07:55 IST — [Fixed] Harden Security Headers, Token Storage, Backup/Restore & Profile/City Validation
+- **Files:** `.gitignore`, `apps/web/public/.htaccess`, `apps/web/public/_headers`, `apps/web/public/sandesh.php` (removed), `apps/web/functions/api/fetch-profile.js`, `functions/api/fetch-profile.js`, `apps/web/src/lib/googleDriveSync.ts`, `apps/web/src/lib/masterBackup.ts`, `apps/web/src/engine/cities.ts`, `apps/web/src/lib/profiles.ts`, `apps/web/src/components/ProfilesPage.tsx`, `apps/web/src/components/JatakaPage.tsx`
+- **Change:** Removed unused `sandesh.php`, untracked local-only files (`epata-admin.html`, `.vs/`, `.ejataka-backups/`), added `.gitignore` patterns, added Cloudflare Pages `_headers` with CSP/HSTS/security headers, restricted `fetch-profile.js` CORS to allowed origins, moved Google Drive OAuth token to RAM-only with conflict-checked sync, added `customCities` & `profileCategories` to Master Backup with atomic restore validation and IndexedDB mirroring, and added strict calendar/coordinate validation plus unknown-city UI warnings.
+
 ## 2026-12-20
 
 ### 23:08 IST — [Modified] Remove Time Input from Daily Panchanga Controls & Auto-Refresh Sankalpa Time

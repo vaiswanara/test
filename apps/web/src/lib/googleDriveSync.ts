@@ -246,6 +246,9 @@ function getCachedToken(): string | null {
       memoryTokenExpiresAt = exp;
       return token;
     }
+    if (token) {
+      clearCachedToken();
+    }
   } catch { }
   return null;
 }
@@ -331,11 +334,42 @@ async function fetchUserEmail(accessToken: string): Promise<string> {
     const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
-    if (!res.ok) return "";
+    if (!res.ok) {
+      if (res.status === 401) clearCachedToken();
+      return "";
+    }
     const data = (await res.json()) as { email?: string };
     return typeof data.email === "string" ? data.email : "";
   } catch {
     return "";
+  }
+}
+
+async function formatDriveHttpError(res: Response, prefix: string): Promise<string> {
+  try {
+    const raw = await res.text();
+    if (!raw) return `${prefix} (${res.status}).`;
+    try {
+      const parsed = JSON.parse(raw) as {
+        error?: {
+          message?: string;
+          status?: string;
+          errors?: Array<{ reason?: string; message?: string }>;
+        };
+      };
+      const reason = parsed.error?.errors?.[0]?.reason || parsed.error?.status || "";
+      const detail = parsed.error?.message || parsed.error?.errors?.[0]?.message || raw;
+      if (reason === "insufficientPermissions" || reason === "ACCESS_TOKEN_SCOPE_INSUFFICIENT") {
+        clearCachedToken();
+      }
+      return reason
+        ? `${prefix} (${res.status} - ${reason}): ${detail}`
+        : `${prefix} (${res.status}): ${detail}`;
+    } catch {
+      return `${prefix} (${res.status}): ${raw.slice(0, 200)}`;
+    }
+  } catch {
+    return `${prefix} (${res.status}).`;
   }
 }
 
@@ -346,6 +380,10 @@ async function findRemoteSyncFile(accessToken: string): Promise<{ id: string; mo
       `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(cachedId)}?fields=id,trashed,modifiedTime`,
       { headers: { Authorization: `Bearer ${accessToken}` } }
     );
+    if (checkRes.status === 401) {
+      clearCachedToken();
+      throw new Error("AUTH_EXPIRED");
+    }
     if (checkRes.ok) {
       const meta = (await checkRes.json()) as { id?: string; trashed?: boolean; modifiedTime?: string };
       if (meta.id && !meta.trashed) {
@@ -357,7 +395,7 @@ async function findRemoteSyncFile(accessToken: string): Promise<{ id: string; mo
 
   const query = encodeURIComponent(`name='${SYNC_FILE_NAME}' and trashed=false`);
   const res = await fetch(
-    `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${query}&fields=files(id,name,modifiedTime)&pageSize=1`,
+    `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${query}&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)&pageSize=10`,
     { headers: { Authorization: `Bearer ${accessToken}` } }
   );
   if (!res.ok) {
@@ -365,7 +403,7 @@ async function findRemoteSyncFile(accessToken: string): Promise<{ id: string; mo
       clearCachedToken();
       throw new Error("AUTH_EXPIRED");
     }
-    throw new Error(`Google Drive search failed (${res.status}).`);
+    throw new Error(await formatDriveHttpError(res, "Google Drive search failed"));
   }
   const data = (await res.json()) as { files?: { id: string; modifiedTime?: string }[] };
   const file = data.files?.[0] ?? null;
@@ -381,7 +419,11 @@ async function downloadRemoteSyncFile(accessToken: string, fileId: string): Prom
     { headers: { Authorization: `Bearer ${accessToken}` } }
   );
   if (!res.ok) {
-    throw new Error(`Failed to download sync data (${res.status}).`);
+    if (res.status === 401) {
+      clearCachedToken();
+      throw new Error("AUTH_EXPIRED");
+    }
+    throw new Error(await formatDriveHttpError(res, "Failed to download sync data"));
   }
   return res.json();
 }
@@ -402,7 +444,11 @@ async function uploadSyncFile(accessToken: string, payload: unknown, existingFil
       }
     );
     if (!res.ok) {
-      throw new Error(`Failed to update Google Drive sync file (${res.status}).`);
+      if (res.status === 401) {
+        clearCachedToken();
+        throw new Error("AUTH_EXPIRED");
+      }
+      throw new Error(await formatDriveHttpError(res, "Failed to update Google Drive sync file"));
     }
     const updated = (await res.json()) as { id: string };
     return updated.id || existingFileId;
@@ -436,7 +482,11 @@ async function uploadSyncFile(accessToken: string, payload: unknown, existingFil
     }
   );
   if (!res.ok) {
-    throw new Error(`Failed to create Google Drive sync file (${res.status}).`);
+    if (res.status === 401) {
+      clearCachedToken();
+      throw new Error("AUTH_EXPIRED");
+    }
+    throw new Error(await formatDriveHttpError(res, "Failed to create Google Drive sync file"));
   }
   const created = (await res.json()) as { id: string };
   if (created.id) {
@@ -501,6 +551,19 @@ export async function syncWithGoogleDrive(options?: { interactive?: boolean }): 
         const lastSyncedAt = Number(localStorage.getItem(GDRIVE_LAST_SYNC_KEY) || "0");
         const localModifiedAt = getLocalDataModifiedAt();
         if (mergeResult.changedLocal || localModifiedAt > lastSyncedAt || lastSyncedAt === 0) {
+          // Guard against concurrent modification from another device before overwriting
+          const latestCheck = await findRemoteSyncFile(token);
+          if (
+            latestCheck &&
+            latestCheck.id === remoteFile.id &&
+            remoteFile.modifiedTime &&
+            latestCheck.modifiedTime &&
+            latestCheck.modifiedTime !== remoteFile.modifiedTime
+          ) {
+            const newerRemotePayload = await downloadRemoteSyncFile(token, remoteFile.id);
+            const remerge = applyMasterBackupPayload(newerRemotePayload, { mode: "merge" });
+            profilesCount = remerge.profilesCount;
+          }
           const freshPayload = buildMasterBackupPayload();
           await uploadSyncFile(token, freshPayload, remoteFile.id);
         }

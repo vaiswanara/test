@@ -184,8 +184,8 @@ export function readBirthProfiles(): BirthProfile[] {
         gender: p.gender || "Male",
         cityKey: p.cityKey || "hyderabad",
         category: p.category || "family",
-        createdAt: p.createdAt || Date.now(),
-        updatedAt: p.updatedAt || Date.now(),
+        createdAt: typeof p.createdAt === "number" && Number.isFinite(p.createdAt) ? p.createdAt : 0,
+        updatedAt: typeof p.updatedAt === "number" && Number.isFinite(p.updatedAt) ? p.updatedAt : 0,
       }));
   } catch (err) {
     console.error("Failed to read profiles:", err);
@@ -274,6 +274,30 @@ function toFiniteNumber(value: unknown): number | undefined {
   return undefined;
 }
 
+function isValidCalendarDate(dateStr: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+  const dt = new Date(Date.UTC(year, month - 1, day));
+  return (
+    dt.getUTCFullYear() === year &&
+    dt.getUTCMonth() === month - 1 &&
+    dt.getUTCDate() === day
+  );
+}
+
+function isValidTimeString(timeStr: string): boolean {
+  const match = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(timeStr);
+  if (!match) return false;
+  const h = Number(match[1]);
+  const m = Number(match[2]);
+  const s = match[3] !== undefined ? Number(match[3]) : 0;
+  return h >= 0 && h <= 23 && m >= 0 && m <= 59 && s >= 0 && s <= 59;
+}
+
 function normalizeImportedProfile(raw: unknown): BirthProfile | null {
   if (!raw || typeof raw !== "object") return null;
   const p = raw as Record<string, unknown>;
@@ -281,17 +305,23 @@ function normalizeImportedProfile(raw: unknown): BirthProfile | null {
   const rawDate = typeof p.date === "string" ? p.date : typeof p.dob === "string" ? p.dob : "";
   const date = normalizeIsoDate(rawDate) ?? rawDate.trim();
   const time = typeof p.time === "string" ? p.time.trim() : typeof p.tob === "string" ? p.tob.trim() : "";
-  if (!name || !date || !time) return null;
+  if (!name || !isValidCalendarDate(date) || !isValidTimeString(time)) return null;
 
-  const latitude = toFiniteNumber(p.latitude);
-  const longitude = toFiniteNumber(p.longitude);
-  const timezoneOffset = toFiniteNumber(p.timezoneOffset ?? p.timezone);
+  const rawLat = toFiniteNumber(p.latitude);
+  const rawLon = toFiniteNumber(p.longitude);
+  const rawTz = toFiniteNumber(p.timezoneOffset ?? p.timezone);
+  const latitude = rawLat !== undefined && rawLat >= -90 && rawLat <= 90 ? rawLat : undefined;
+  const longitude = rawLon !== undefined && rawLon >= -180 && rawLon <= 180 ? rawLon : undefined;
+  const timezoneOffset = rawTz !== undefined && rawTz >= -12 && rawTz <= 14 ? rawTz : undefined;
   const hasCoords = latitude !== undefined && longitude !== undefined;
   const placeName = typeof p.placeName === "string" && p.placeName.trim()
     ? p.placeName.trim()
     : typeof p.city === "string" && p.city.trim()
       ? p.city.trim()
       : undefined;
+  const now = Date.now();
+  const createdAt = toFiniteNumber(p.createdAt) ?? now;
+  const updatedAt = toFiniteNumber(p.updatedAt) ?? createdAt;
 
   return {
     ...(p as Partial<BirthProfile>),
@@ -307,6 +337,8 @@ function normalizeImportedProfile(raw: unknown): BirthProfile | null {
     ...(hasCoords ? { latitude, longitude, manualCoords: typeof p.manualCoords === "boolean" ? p.manualCoords : true } : {}),
     ...(timezoneOffset !== undefined ? { timezoneOffset } : {}),
     category: (p.category as ProfileCategory) || "family",
+    createdAt,
+    updatedAt,
   };
 }
 
@@ -353,7 +385,11 @@ export function importBirthProfilesJson(
 
     let finalProfiles: BirthProfile[];
     if (mode === "replace") {
-      finalProfiles = validProfiles;
+      const deduped = new Map<string, BirthProfile>();
+      for (const p of validProfiles) {
+        deduped.set(p.id, p);
+      }
+      finalProfiles = Array.from(deduped.values());
     } else {
       // Merge mode
       const current = readBirthProfiles();
@@ -364,9 +400,9 @@ export function importBirthProfilesJson(
       finalProfiles = Array.from(currentMap.values());
     }
 
-    localStorage.setItem(BIRTH_PROFILES_STORAGE_KEY, JSON.stringify(finalProfiles));
+    writeMirroredStorage(BIRTH_PROFILES_STORAGE_KEY, JSON.stringify(finalProfiles));
     notifyProfilesChanged();
-    return { success: true, count: validProfiles.length };
+    return { success: true, count: finalProfiles.length };
   } catch (err) {
     return { success: false, count: 0, error: (err as Error).message || "Parse error" };
   }
