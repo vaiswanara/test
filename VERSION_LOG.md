@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 12:07 IST — COMBINE (`merge`): `fix/whatsnew-mobile-overflow` ను `main` లోకి కలపడం
+- **బ్రాంచ్ / ఐడీ:** `main` (`878f3c0`, `fix/whatsnew-mobile-overflow` నుండి మెర్జ్)
+- **ఏం జరిగింది & ఎందుకు:** మొబైల్ What's New మోడల్‌లో అడ్డంగా text overflow అయ్యే సమస్య సరిదిద్దును యజమాని ఆమోదించిన తర్వాత `main` లోకి Merge చేశాము (`fix/ios-print-preview` అంతకుముందే `main` లోకి merge అయింది).
+
 ### 12:05 IST — SAVE (`commit`): `Fix horizontal text overflow in What's New modal on mobile`
 - **బ్రాంచ్ / ఐడీ:** `fix/whatsnew-mobile-overflow`
 - **ఏం జరిగింది & ఎందుకు:** మొబైల్‌లో What's New మోడల్‌లోని `Improved` వంటి కార్డులలో పొడవైన పదాలు/ఫైల్ పేర్ల వల్ల CSS grid వెడల్పు దాటి అడ్డంగా scroll/overflow అవుతున్న సమస్యను `minmax(0, 1fr)`, `overflow-x: hidden`, మరియు `overflow-wrap: anywhere` తో సరిచేసి సేవ్ చేశాము.
