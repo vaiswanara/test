@@ -17,6 +17,13 @@ import { APP_DISPLAY_NAME } from "./lib/appVersion";
 import { hasUnreadChangelog, markChangelogSeen } from "./lib/changelog";
 import { getPageSection, type NavigationSection } from "./lib/navigationSections";
 import { isPageEnabled, usePageVisibility } from "./lib/pageVisibility";
+import {
+  buildPageUrl,
+  getPageDocumentTitle,
+  resolvePageFromSearch,
+  resolvePanchangaTabFromSearch,
+  type DailyPanchangaTab,
+} from "./lib/urlNavigation";
 import "./styles/jataka.css";
 import "./styles/navigation.css";
 import "./styles/dailyPanchanga.css";
@@ -84,80 +91,45 @@ function PageLoading() {
   );
 }
 
-function getInitialActivePage(): AppPageId {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const p = params.get("page");
-    if (p === "birth-death") return "birth-death";
-    if (getHomeLinkSection(p)) return "home";
-    if (p === "advanced-muhurtha" || p === "muhurtha-manual" || p === "muhurtha-analyzer") return "muhurtha";
-    if (
-      p === "home" ||
-      p === "matching" ||
-      p === "matrimony-book" ||
-      p === "match-finder" ||
-      p === "profiles" ||
-      p === "book" ||
-      p === "panchanga" ||
-      p === "advanced-suite" ||
-      p === "sankalpa" ||
-      p === "astroclock" ||
-      p === "clock" ||
-      p === "muhurtha" ||
-      p === "finder" ||
-      p === "muhurtha-finder" ||
-      p === "settings" ||
-      p === "about" ||
-      p === "privacy" ||
-      p === "support" ||
-      p === "messages" ||
-      p === "epata" ||
-      p === "live-classes" ||
-      p === "tools" ||
-      p === "research" ||
-      p === "prashna" ||
-      p === "terminal" ||
-      p === "astrology-fundamentals" ||
-      p === "student-learning" ||
-      p === "chart-practice" ||
-      p === "dasha-gochara-lab" ||
-      p === "jataka-analyzer" ||
-      p === "rule-studio" ||
-      p === "jataka"
-    ) {
-      if (p === "clock") return "astroclock";
-      if (p === "book") return "profiles";
-      return p as AppPageId;
-    }
-    if (
-      params.get("b_dob") ||
-      params.get("g_dob") ||
-      params.get("bride_dob") ||
-      params.get("groom_dob")
-    ) {
-      return "matching";
-    }
-    if (params.get("profileUrl")) {
-      return "jataka-analyzer";
-    }
-    if (params.get("dob") || params.get("name")) {
-      return "jataka";
-    }
-  } catch { }
-
+function getDefaultLandingPage(): AppPageId {
   try {
     const settings = readAppSettings();
     if (settings.defaultLandingPage) {
       return settings.defaultLandingPage;
     }
   } catch { }
-
   return "home";
+}
+
+function getInitialActivePage(): AppPageId {
+  return resolvePageFromSearch(window.location.search, getDefaultLandingPage());
 }
 
 export default function App() {
   const [activePage, setActivePage] = useState<AppPageId>(getInitialActivePage);
+  const [panchangaTab, setPanchangaTab] = useState<DailyPanchangaTab>(() =>
+    resolvePanchangaTabFromSearch(window.location.search),
+  );
   const pageVisibility = usePageVisibility();
+
+  useEffect(() => {
+    document.title = getPageDocumentTitle(activePage, { tab: panchangaTab });
+  }, [activePage, panchangaTab]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const nextPage = resolvePageFromSearch(window.location.search, getDefaultLandingPage());
+      const nextTab = resolvePanchangaTabFromSearch(window.location.search);
+      const nextSection = getPageSection(nextPage);
+      startTransition(() => {
+        if (nextSection !== "shared") setNavigationSection(nextSection);
+        setPanchangaTab(nextTab);
+        setActivePage(nextPage);
+      });
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
 
   useEffect(() => {
     if (!isPageEnabled(activePage, pageVisibility)) {
@@ -442,15 +414,35 @@ export default function App() {
       setMatchingReturnPage(null);
     }
     const pageSection = getPageSection(pageId);
+    const nextTab: DailyPanchangaTab = pageId === "sankalpa" ? "sandhya" : "panchanga";
     if (pageId === "sankalpa") {
       window.dispatchEvent(new CustomEvent("ejataka-open-sankalpa"));
     }
+    try {
+      const nextUrl = buildPageUrl(window.location.href, pageId, {
+        tab: pageId === "panchanga" ? "panchanga" : undefined,
+      });
+      if (nextUrl !== window.location.href) {
+        window.history.pushState({ page: pageId }, "", nextUrl);
+      }
+    } catch { }
     startTransition(() => {
       if (pageSection !== "shared") setNavigationSection(pageSection);
+      setPanchangaTab(nextTab);
       setActivePage(pageId);
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
     logger.activity("Navigation", `Navigated to ${pageId}`);
+  };
+
+  const handlePanchangaTabChange = (tab: DailyPanchangaTab) => {
+    setPanchangaTab(tab);
+    try {
+      const nextUrl = buildPageUrl(window.location.href, "panchanga", { tab });
+      if (nextUrl !== window.location.href) {
+        window.history.pushState({ page: "panchanga", tab }, "", nextUrl);
+      }
+    } catch { }
   };
 
   const handleToggleSidebar = () => {
@@ -640,8 +632,9 @@ export default function App() {
               onToggleTheme={toggleTheme}
               onOpenSidebar={handleOpenSidebar}
               onNavigatePage={handleSelectPage}
-              initialTab={activePage === "sankalpa" ? "sandhya" : "panchanga"}
+              initialTab={activePage === "sankalpa" ? "sandhya" : panchangaTab}
               initialOpenSankalpa={activePage === "sankalpa"}
+              onTabChange={activePage === "panchanga" ? handlePanchangaTabChange : undefined}
             />
           )}
 

@@ -43,6 +43,7 @@ interface DailyPanchangaPageProps {
   onNavigatePage?: (page: any) => void;
   initialOpenSankalpa?: boolean;
   initialTab?: DailyPanchangaTab;
+  onTabChange?: (tab: DailyPanchangaTab) => void;
 }
 
 export default function DailyPanchangaPage({
@@ -50,6 +51,7 @@ export default function DailyPanchangaPage({
   onNavigatePage,
   initialOpenSankalpa = false,
   initialTab = "panchanga",
+  onTabChange,
 }: DailyPanchangaPageProps) {
   // Read application settings (default city and ayanamsha from Settings > General)
   const settings = readAppSettings();
@@ -322,7 +324,10 @@ export default function DailyPanchangaPage({
               role="tab"
               className="dp-tab-btn"
               aria-selected={activeTab === "panchanga"}
-              onClick={() => setActiveTab("panchanga")}
+              onClick={() => {
+                setActiveTab("panchanga");
+                onTabChange?.("panchanga");
+              }}
             >
               Panchanga
             </button>
@@ -331,7 +336,10 @@ export default function DailyPanchangaPage({
               role="tab"
               className="dp-tab-btn"
               aria-selected={activeTab === "sandhya"}
-              onClick={() => setActiveTab("sandhya")}
+              onClick={() => {
+                setActiveTab("sandhya");
+                onTabChange?.("sandhya");
+              }}
             >
               Sandhya Kala
             </button>

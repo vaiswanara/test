@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 10:22 IST — SAVE (`commit`): `Sync URL ?page= and ?tab=sandhya with pushState, popstate, and document.title`
+- **బ్రాంచ్ / ఐడీ:** `feature/url-navigation`
+- **ఏం జరిగింది & ఎందుకు:** `handleSelectPage` లో ఇతర query params చెడిపోకుండా `?page=` అప్‌డేట్ చేయడం, `popstate` ద్వారా Browser Back/Forward పనిచేసేలా చేయడం, `?page=panchanga&tab=sandhya` సపోర్ట్, మరియు `document.title` అప్‌డేట్ చేసి tests తో పరీక్షించి సేవ్ చేశాము.
+
 ### 10:17 IST — COMBINE (`merge`): `fix/tests-ci` ను `main` లోకి కలపడం
 - **బ్రాంచ్ / ఐడీ:** `main` (`29205ef`, `fix/tests-ci` నుండి మెర్జ్)
 - **ఏం జరిగింది & ఎందుకు:** `esbuild` devDependency, అన్ని 22 web tests (`183/183`) ను `test` script & CI లో చేర్చడం, 4 పాత test assertions సరిదిద్దు, మరియు publish jobs తొలగింపులను యజమాని ఆమోదించిన తర్వాత `main` లోకి Merge చేశాము.
