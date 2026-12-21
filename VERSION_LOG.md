@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 10:00 IST — COMBINE (`merge`): `fix/ayanamsa-modes` ను `main` లోకి కలపడం & GitHub Push
+- **బ్రాంచ్ / ఐడీ:** `main` (`e6939c4`, `fix/ayanamsa-modes` నుండి మెర్జ్)
+- **ఏం జరిగింది & ఎందుకు:** మొత్తం 8 Ayanamsa modes సపోర్ట్, Nakshatra/Yoga end times alignment, Muhurta `settings.ayanamsha`, మరియు Panchanga Details శీర్షికలో Location & Ayanamsha ప్రదర్శనలను యజమాని ఆమోదించిన తర్వాత `main` లోకి Merge చేసి GitHub (`origin`) కు Push చేశాము.
+
 ### 09:58 IST — SAVE (`commit`): `Display Location and Ayanamsha in Panchanga Details header`
 - **బ్రాంచ్ / ఐడీ:** `fix/ayanamsa-modes`
 - **ఏం జరిగింది & ఎందుకు:** Daily Panchanga లోని `Panchanga Details` శీర్షిక పక్కన చిన్న సాధారణ అక్షరాలతో ప్రస్తుత City మరియు Ayanamsha పేరు (`city.name · ayanamshaLabel`) కనిపించేలా చేసి సేవ్ చేశాము.
