@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 10:15 IST — SAVE (`commit`): `Sync package-lock.json for esbuild devDependency`
+- **బ్రాంచ్ / ఐడీ:** `fix/tests-ci`
+- **ఏం జరిగింది & ఎందుకు:** `apps/web/package.json` లో చేర్చిన `esbuild` devDependency తో `package-lock.json` సరిపోయేలా `npm install` నడిపి (`npm ci` కోసం) సేవ్ చేశాము.
+
 ### 10:12 IST — SAVE (`commit`): `Run all 22 web tests in test script and CI, add esbuild devDep, and remove publish jobs`
 - **బ్రాంచ్ / ఐడీ:** `fix/tests-ci`
 - **ఏం జరిగింది & ఎందుకు:** `esbuild` ను `devDependencies` లో చేర్చాము, పాతబడిన 4 tests (`customRuleParser`, `panchangaLessons`, `planetPlacementSearch`, `topicStrength`) ను సరిచేశాము, మొత్తం 22 tests ను `test` script & CI లో నడిపేలా మార్చాము, మరియు `ci.yml` నుండి `publish-crates`, `publish-jsr`, `publish-npm` jobs ను తొలగించి సేవ్ చేశాము.
