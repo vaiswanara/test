@@ -9,7 +9,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "node -e \"Promise.all([import('esbuild'), import('node:path'), import('node:os'), import('node:child_process')]).then(async ([e, p, os, cp]) => { const coreOut = p.join(os.tmpdir(), 'ejataka-core-engine.test.mjs'); const sandhyaOut = p.join(os.tmpdir(), 'ejataka-sandhya-export.test.mjs'); await Promise.all([e.build({ entryPoints: ['tests/coreEngine.test.ts'], bundle: true, platform: 'node', format: 'esm', alias: { '@engine': p.resolve('../../engine/lib/browser/panchangam.js') }, outfile: coreOut }), e.build({ entryPoints: ['tests/sandhyaExport.test.ts'], bundle: true, platform: 'node', format: 'esm', alias: { '@engine': p.resolve('../../engine/lib/browser/panchangam.js') }, outfile: sandhyaOut })]); cp.execFileSync(process.execPath, ['--test', coreOut, sandhyaOut], { stdio: 'inherit' }); })\""
+    "test": "node tests/run-all.mjs"
   },
   "dependencies": {
     "@photostructure/tz-lookup": "^11.8.0",
@@ -29,6 +29,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "esbuild": "^0.25.12",
     "typescript": "~5.7.2",
     "vite": "^6.0.7"
   }

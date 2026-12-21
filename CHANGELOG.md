@@ -6,6 +6,14 @@
 
 ## 2026-12-21
 
+### 10:15 IST — [Modified] Sync `package-lock.json` with `esbuild` DevDependency
+- **Files:** `package-lock.json`
+- **Change:** Ran `npm install` so `package-lock.json` matches the added `esbuild` devDependency in `apps/web/package.json` for `npm ci`.
+
+### 10:12 IST — [Modified] Enable All 22 Web Tests in `test` Script & CI, Add `esbuild` DevDep & Remove Publish Jobs
+- **Files:** `apps/web/package.json`, `apps/web/tests/run-all.mjs`, `apps/web/tests/customRuleParser.test.mjs`, `apps/web/tests/panchangaLessons.test.mjs`, `apps/web/tests/planetPlacementSearch.test.mjs`, `apps/web/tests/topicStrength.test.mjs`, `.github/workflows/ci.yml`
+- **Change:** Added `esbuild` to `apps/web/package.json` `devDependencies`, added `tests/run-all.mjs` so `npm --workspace @e-jataka/web test` executes all 22 `.test.ts` and `.test.mjs` files, updated 4 outdated test assertions to match current app behavior, added `web:typecheck` and `test` to the `web` CI job, and removed `publish-crates`, `publish-jsr`, and `publish-npm` jobs from `.github/workflows/ci.yml`.
+
 ### 09:58 IST — [Added] Display Location & Ayanamsha in Panchanga Details Header
 - **Files:** `apps/web/src/components/DailyPanchangaPage.tsx`
 - **Change:** Added a small normal-text `city.name · ayanamshaLabel` indicator in the `Panchanga Details` header and used nullish coalescing (`?? 1`) for `settings.ayanamsha` so `0` (Fagan-Bradley) is preserved.

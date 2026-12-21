@@ -44,8 +44,8 @@ function contextAt(localTime) {
 test("Planet Placement Finder appears only in e-PATA Home and sidebar", () => {
   const noop = () => {};
   const tabItems = [
-    ["jataka", ["Jataka", "Match", "Profiles", "Sankalpa", "Daily Panchanga", "Muhurtha Analyzer", "Prashna", "Clock", "Terminal"]],
-    ["epata", ["Lessons", "Live Classes", "Bhava Explorer", "Chart Practice", "Jataka Analyzer", "Tools", "Dasha &amp; Gochara Finder", "Match Finder", "Muhurtha Finder", "Planet Placement Finder"]],
+    ["jataka", ["Jataka", "Match", "Sankalpa", "Daily Panchanga", "Muhurtha Analyzer", "Prashna", "Clock", "Matrimony Book", "Profiles"]],
+    ["epata", ["Lessons", "Live Classes", "Bhava Explorer", "Chart Practice", "Jataka Analyzer", "Tools", "Dasha &amp; Gochara Lab", "Match Finder", "Muhurtha Finder", "Planet Placement Finder", "Terminal", "Profiles"]],
   ];
   for (const [navigationSection, expected] of tabItems) {
     const props = { navigationSection, onSelectSection: noop };
@@ -55,13 +55,13 @@ test("Planet Placement Finder appears only in e-PATA Home and sidebar", () => {
       onSelectPage: noop, theme: "light", onToggleTheme: noop,
     }));
     const labels = [...home.matchAll(/class="home-icon-label">([^<]+)</g)].map(([, label]) => label);
-    assert.deepEqual(labels, [...expected, "Messages", "Settings", "About Me", "Support", "Privacy", "Refresh"]);
+    assert.deepEqual(labels, [...expected, "Messages", "What&#x27;s New", "Settings", "About Me", "Support", "Privacy", "Refresh"]);
     assert.doesNotMatch(home, /<h2/);
     assert.doesNotMatch(sidebar, /<h3/);
     assert.equal(sidebar.includes(">Chart Practice</span>"), navigationSection === "epata");
     assert.equal(sidebar.includes('href="./?page=dasha-gochara-lab"'), navigationSection === "epata");
     assert.equal(/href="\.\/\?page=research"[^>]*>.*?>Planet Placement Finder<\/span>/.test(sidebar), navigationSection === "epata");
-    assert.equal(sidebar.includes(">Dasha &amp; Gochara Finder</span>"), navigationSection === "epata");
+    assert.equal(sidebar.includes(">Dasha &amp; Gochara Lab</span>"), navigationSection === "epata");
     assert.equal(sidebar.includes('href="./?page=jataka-analyzer"'), navigationSection === "epata");
   }
 });
@@ -88,7 +88,7 @@ test("Tools gives each tool a category and exposes category jump links", () => {
   assert.match(research, /<option value="0">Ashwini<\/option>/);
   assert.match(research, /<option value="26">Revati<\/option>/);
   assert.match(research, /<select disabled=""><option value="" selected="">Any Pada<\/option>/);
-  assert.equal((research.match(/<select\b/g) ?? []).length, 3);
+  assert.equal((research.match(/<select\b/g) ?? []).length, 8);
   assert.match(research, /<h2>D1 Placement Chart<\/h2>.*<h2 id="research-results-title">Matching Periods<\/h2>/);
 });
 
