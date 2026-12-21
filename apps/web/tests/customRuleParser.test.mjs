@@ -62,7 +62,7 @@ test("parses AND, OR, chart prefixes, strength/dignity, and MD-AD", () => {
   assert.ok("groups" in noconj);
   assert.equal(noconj.groups[0].clauses[0].field, "classical:lord-conj:6");
   assert.equal(noconj.groups[0].clauses[0].negate, true);
-  assert.equal(noconj.groups[0].clauses[1].field, "classical:planet-assoc:Moon");
+  assert.equal(noconj.groups[0].clauses[1].field, "classical:planet-conj:Moon");
   assert.equal(noconj.groups[0].clauses[1].negate, true);
 
   const transitFromCh = parseCustomRuleFormula("T1: Gu from Ch in H5 OR Gu from Ch in H9");

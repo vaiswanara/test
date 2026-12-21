@@ -197,14 +197,15 @@ test("one planet can be the Karaka, occupant and lord without multiple evidence 
   assert.equal(result.planets.get("Saturn").strength.dignity, undefined);
 });
 
-test("nodes are natural malefics and unsupported aspects remain unavailable", () => {
+test("nodes are natural malefics and cast 7th house aspect", () => {
   const result = getTopicStrength(chart, {
     ...getTopic("marriage"), contextualKarakas: [{ name: "Rahu", note: "Practice example" }],
   });
   for (const node of ["Rahu", "Ketu"]) {
     assert.equal(result.planets.get(node).nature, "malefic");
-    assert.equal(result.planets.get(node).strength.aspects, undefined);
-    assert.ok(!result.houses[0].aspects.some(({ planet }) => planet === node));
+    const aspects = result.planets.get(node).strength.aspects;
+    assert.ok(Array.isArray(aspects) && aspects.length === 1);
+    assert.equal(aspects[0].number, 7);
   }
 });
 

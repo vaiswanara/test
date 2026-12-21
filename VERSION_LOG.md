@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 10:12 IST — SAVE (`commit`): `Run all 22 web tests in test script and CI, add esbuild devDep, and remove publish jobs`
+- **బ్రాంచ్ / ఐడీ:** `fix/tests-ci`
+- **ఏం జరిగింది & ఎందుకు:** `esbuild` ను `devDependencies` లో చేర్చాము, పాతబడిన 4 tests (`customRuleParser`, `panchangaLessons`, `planetPlacementSearch`, `topicStrength`) ను సరిచేశాము, మొత్తం 22 tests ను `test` script & CI లో నడిపేలా మార్చాము, మరియు `ci.yml` నుండి `publish-crates`, `publish-jsr`, `publish-npm` jobs ను తొలగించి సేవ్ చేశాము.
+
 ### 10:00 IST — COMBINE (`merge`): `fix/ayanamsa-modes` ను `main` లోకి కలపడం & GitHub Push
 - **బ్రాంచ్ / ఐడీ:** `main` (`e6939c4`, `fix/ayanamsa-modes` నుండి మెర్జ్)
 - **ఏం జరిగింది & ఎందుకు:** మొత్తం 8 Ayanamsa modes సపోర్ట్, Nakshatra/Yoga end times alignment, Muhurta `settings.ayanamsha`, మరియు Panchanga Details శీర్షికలో Location & Ayanamsha ప్రదర్శనలను యజమాని ఆమోదించిన తర్వాత `main` లోకి Merge చేసి GitHub (`origin`) కు Push చేశాము.

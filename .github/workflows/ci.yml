@@ -22,6 +22,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run web:typecheck
+      - run: npm --workspace @e-jataka/web test
       - run: npm run web:build
 
   build:
@@ -93,96 +95,3 @@ jobs:
           test -f lib/browser/panchangam.js
           test -f npm/package.json
           test -f npm/panchangam.js
-
-      - name: Upload lib artifacts
-        if: github.event_name == 'release' && github.event.action == 'created'
-        uses: actions/upload-artifact@v4
-        with:
-          name: lib-artifacts
-          path: engine/lib/
-
-      - name: Upload npm artifacts
-        if: github.event_name == 'release' && github.event.action == 'created'
-        uses: actions/upload-artifact@v4
-        with:
-          name: npm-artifacts
-          path: engine/npm/
-
-  publish-crates:
-    name: Publish to Crates.io
-    if: github.event_name == 'release' && github.event.action == 'created'
-    runs-on: ubuntu-latest
-    needs: [build, web]
-    permissions:
-      contents: read
-
-    steps:
-      - name: Git Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Deno
-        uses: denoland/setup-deno@v1
-        with:
-          deno-version: v2.x
-
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Check Version Consistency
-        working-directory: engine
-        run: deno task check-version ${{ github.ref_name }}
-
-      - name: Publish to Crates.io
-        working-directory: engine
-        run: cargo publish --token ${{ secrets.CARGO_REGISTRY_TOKEN }}
-
-  publish-jsr:
-    name: Publish to JSR
-    if: github.event_name == 'release' && github.event.action == 'created'
-    runs-on: ubuntu-latest
-    needs: [build, web]
-    permissions:
-      contents: read
-      id-token: write
-
-    steps:
-      - name: Git Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Deno
-        uses: denoland/setup-deno@v1
-        with:
-          deno-version: v2.x
-
-      - name: Check Version Consistency
-        working-directory: engine
-        run: deno task check-version ${{ github.ref_name }}
-
-      - name: Download lib artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: lib-artifacts
-          path: engine/lib/
-
-      - name: Publish to JSR
-        working-directory: engine
-        run: deno publish
-
-  publish-npm:
-    name: Publish to NPM
-    if: github.event_name == 'release' && github.event.action == 'created'
-    runs-on: ubuntu-latest
-    needs: [build, web]
-
-    steps:
-      - name: Download npm artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: npm-artifacts
-          path: engine/npm/
-
-      - name: Publish to NPM
-        run: |
-          cd engine/npm
-          npm config set //registry.npmjs.org/:_authToken ${{ secrets.NPM_TOKEN }}
-          npm publish --access public

@@ -109,8 +109,8 @@ test("the zodiac wrap finds Mesha and the finder validates supported placements"
   assert.ok(matchesAt(window.start + 2000, { Sun: 0 }));
   assert.equal(matchesAt(window.start - 2000, { Sun: 0 }), false);
   assert.deepEqual(PLACEMENT_ORDER.map((point) => PLACEMENT_POINTS[point]), ["Sa", "Ra", "Gu", "Ku", "Su", "Sk", "Bu", "Ch", "Lg"]);
-  assert.throws(() => searchPlanetPlacements({ ...request, placements: { Ketu: 11 } }), /valid Rashi/);
-  assert.throws(() => searchPlanetPlacements({ ...request, placements: {} }), /at least one planet/);
+  assert.throws(() => searchPlanetPlacements({ ...request, placements: { Ketu: 11 } }), /Select a Rashi, Janma Nakshatra, Motion, or Aspect condition/);
+  assert.throws(() => searchPlanetPlacements({ ...request, placements: {} }), /Select a Rashi, Janma Nakshatra, Motion, or Aspect condition/);
   assert.throws(() => searchPlanetPlacements({ ...request, end: request.start, placements: { Sun: 0 } }), /chronological order/);
 });
 
