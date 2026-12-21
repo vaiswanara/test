@@ -25,8 +25,10 @@
 .whats-new-shell {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   min-height: 0;
   max-height: min(86dvh, 46rem);
+  overflow: hidden;
 }
 
 .whats-new-header {
@@ -139,12 +141,15 @@
 
 .whats-new-body {
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
   padding: 1rem 1.25rem 1.25rem;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   align-content: start;
 }
@@ -157,6 +162,8 @@
 
 .whats-new-day-group {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 0.65rem;
 }
 
@@ -186,6 +193,8 @@
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 0.65rem;
 }
 
@@ -195,6 +204,8 @@
   border-radius: 0.75rem;
   background: var(--jk-bg-subtle, #f8fafc);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 0.3rem;
 }
 
@@ -254,16 +265,22 @@
 
 .whats-new-entry-title {
   margin: 0;
+  min-width: 0;
   font-size: 0.93rem;
   font-weight: 700;
   line-height: 1.35;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .whats-new-entry-summary {
   margin: 0;
+  min-width: 0;
   font-size: 0.85rem;
   line-height: 1.45;
   color: var(--jk-text-secondary, #475569);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 @media (max-width: 600px) {

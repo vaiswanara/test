@@ -6,6 +6,10 @@
 
 ## 2026-12-21
 
+### 12:05 IST — [Fixed] Prevent Horizontal Text Overflow in What's New Modal on Mobile
+- **Files:** `apps/web/src/styles/whatsNewModal.css`
+- **Change:** Constrained CSS grid tracks in `.whats-new-body`, `.whats-new-day-group`, `.whats-new-entry-list`, and `.whats-new-entry` with `grid-template-columns: minmax(0, 1fr); min-width: 0;`, added `overflow-x: hidden` on `.whats-new-body`, and enabled `overflow-wrap: anywhere` on `.whats-new-entry-title` and `.whats-new-entry-summary` so long identifiers/paths wrap cleanly without horizontal scrolling.
+
 ### 11:49 IST — [Fixed] Prevent iOS Safari Text-Size Inflation & Overlap in Print Preview
 - **Files:** `apps/web/src/styles/printReport.css`
 - **Change:** Added `-webkit-text-size-adjust: 100%; text-size-adjust: 100%;` on `.print-page` and its descendants, and set explicit `height: auto; overflow: visible; line-height: 1.5;` on `.print-panchanga-box` / `.print-panchanga-box-body` so iOS Safari no longer inflates and overlaps multi-line Panchanga, Dasha, Ashtakavarga, and footer text in mobile print preview.
