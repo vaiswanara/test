@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 09:02 IST — SAVE (`commit`): `Surface exact Google Drive API error reason and message on 403/failures`
+- **బ్రాంచ్ / ఐడీ:** `fix/security-and-data-protection`
+- **ఏం జరిగింది & ఎందుకు:** Google Drive API నుండి `403` (లేదా ఇతర HTTP errors) వచ్చినప్పుడు ఖచ్చితమైన కారణం (`reason` మరియు `message`) UI లో కనిపించేలా `formatDriveHttpError()` చేర్చాము; అలాగే `insufficientPermissions` అయితే token క్లియర్ అయ్యేలా చేసి unit test తో పరీక్షించాము.
+
 ### 08:52 IST — SAVE (`commit`): `Persist Google Drive token and expiry in localStorage with 401 cleanup and tests`
 - **బ్రాంచ్ / ఐడీ:** `fix/security-and-data-protection`
 - **ఏం జరిగింది & ఎందుకు:** Google Drive token మరియు expiry ని మళ్లీ `localStorage` లో సేవ్ చేసి, గడువు లోపు యాప్ తెరిస్తే పాపప్ లేకుండా auto-sync అయ్యేలా, గడువు దాటితే `needs-reauth` చూపించి saved email hint తో reconnect అయ్యేలా, మరియు `401`/Disconnect వద్ద token క్లియర్ అయ్యేలా మార్చి unit tests తో పరీక్షించి సేవ్ చేశాము.

@@ -6,6 +6,10 @@
 
 ## 2026-12-21
 
+### 09:02 IST — [Modified] Surface Exact Google Drive 403/HTTP Error Details in Cloud Sync
+- **Files:** `apps/web/src/lib/googleDriveSync.ts`, `apps/web/tests/googleDriveSync.test.ts`
+- **Change:** Added `formatDriveHttpError()` to parse Google Drive API JSON error responses (`reason` and `message`) into Cloud Sync error messages (and clear cached token on `insufficientPermissions`), plus a unit test verifying 403 reason/message surfacing.
+
 ### 08:52 IST — [Modified] Persist Google Drive Token & Expiry in `localStorage` with 401 Cleanup & Tests
 - **Files:** `apps/web/src/lib/googleDriveSync.ts`, `apps/web/tests/googleDriveSync.test.ts`
 - **Change:** Restored `ejataka-gdrive-token` and `ejataka-gdrive-token-exp` persistence in `localStorage` so reopening before expiry auto-syncs silently without a popup, ensured HTTP `401` across all Drive API endpoints and `disconnectGoogleDrive()` clear the stored token, and added unit tests covering pre-expiry auto-sync, post-expiry `needs-reauth` + email-hint reconnect, and `401`/disconnect cleanup.

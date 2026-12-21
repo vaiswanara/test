@@ -345,6 +345,34 @@ async function fetchUserEmail(accessToken: string): Promise<string> {
   }
 }
 
+async function formatDriveHttpError(res: Response, prefix: string): Promise<string> {
+  try {
+    const raw = await res.text();
+    if (!raw) return `${prefix} (${res.status}).`;
+    try {
+      const parsed = JSON.parse(raw) as {
+        error?: {
+          message?: string;
+          status?: string;
+          errors?: Array<{ reason?: string; message?: string }>;
+        };
+      };
+      const reason = parsed.error?.errors?.[0]?.reason || parsed.error?.status || "";
+      const detail = parsed.error?.message || parsed.error?.errors?.[0]?.message || raw;
+      if (reason === "insufficientPermissions" || reason === "ACCESS_TOKEN_SCOPE_INSUFFICIENT") {
+        clearCachedToken();
+      }
+      return reason
+        ? `${prefix} (${res.status} - ${reason}): ${detail}`
+        : `${prefix} (${res.status}): ${detail}`;
+    } catch {
+      return `${prefix} (${res.status}): ${raw.slice(0, 200)}`;
+    }
+  } catch {
+    return `${prefix} (${res.status}).`;
+  }
+}
+
 async function findRemoteSyncFile(accessToken: string): Promise<{ id: string; modifiedTime?: string } | null> {
   const cachedId = localStorage.getItem(GDRIVE_FILE_ID_KEY);
   if (cachedId) {
@@ -375,7 +403,7 @@ async function findRemoteSyncFile(accessToken: string): Promise<{ id: string; mo
       clearCachedToken();
       throw new Error("AUTH_EXPIRED");
     }
-    throw new Error(`Google Drive search failed (${res.status}).`);
+    throw new Error(await formatDriveHttpError(res, "Google Drive search failed"));
   }
   const data = (await res.json()) as { files?: { id: string; modifiedTime?: string }[] };
   const file = data.files?.[0] ?? null;
@@ -395,7 +423,7 @@ async function downloadRemoteSyncFile(accessToken: string, fileId: string): Prom
       clearCachedToken();
       throw new Error("AUTH_EXPIRED");
     }
-    throw new Error(`Failed to download sync data (${res.status}).`);
+    throw new Error(await formatDriveHttpError(res, "Failed to download sync data"));
   }
   return res.json();
 }
@@ -420,7 +448,7 @@ async function uploadSyncFile(accessToken: string, payload: unknown, existingFil
         clearCachedToken();
         throw new Error("AUTH_EXPIRED");
       }
-      throw new Error(`Failed to update Google Drive sync file (${res.status}).`);
+      throw new Error(await formatDriveHttpError(res, "Failed to update Google Drive sync file"));
     }
     const updated = (await res.json()) as { id: string };
     return updated.id || existingFileId;
@@ -458,7 +486,7 @@ async function uploadSyncFile(accessToken: string, payload: unknown, existingFil
       clearCachedToken();
       throw new Error("AUTH_EXPIRED");
     }
-    throw new Error(`Failed to create Google Drive sync file (${res.status}).`);
+    throw new Error(await formatDriveHttpError(res, "Failed to create Google Drive sync file"));
   }
   const created = (await res.json()) as { id: string };
   if (created.id) {

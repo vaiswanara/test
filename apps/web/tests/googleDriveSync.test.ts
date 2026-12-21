@@ -212,3 +212,28 @@ test("401 response and disconnect clear token from localStorage", async () => {
   assert.equal(localStorageMock.getItem("ejataka-gdrive-token-exp"), null);
   assert.equal(getCloudSyncStatus().state, "disconnected");
 });
+
+test("403 response surfaces exact Google Drive API reason and message", async () => {
+  localStorageMock.clear();
+  localStorageMock.setItem("ejataka-gdrive-connected", "1");
+  localStorageMock.setItem("ejataka-gdrive-token", "scoped-missing-token");
+  localStorageMock.setItem("ejataka-gdrive-token-exp", String(Date.now() + 30 * 60_000));
+
+  globalThis.fetch = (async () =>
+    new Response(
+      JSON.stringify({
+        error: {
+          code: 403,
+          message: "Request had insufficient authentication scopes.",
+          errors: [{ reason: "insufficientPermissions", message: "Insufficient Permission" }],
+        },
+      }),
+      { status: 403 },
+    )) as typeof fetch;
+
+  const res = await syncWithGoogleDrive({ interactive: false });
+  assert.equal(res.ok, false);
+  assert.match(res.message, /403 - insufficientPermissions/);
+  assert.match(res.message, /insufficient authentication scopes/);
+  assert.equal(localStorageMock.getItem("ejataka-gdrive-token"), null);
+});
