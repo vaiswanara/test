@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 12:05 IST — SAVE (`commit`): `Fix horizontal text overflow in What's New modal on mobile`
+- **బ్రాంచ్ / ఐడీ:** `fix/whatsnew-mobile-overflow`
+- **ఏం జరిగింది & ఎందుకు:** మొబైల్‌లో What's New మోడల్‌లోని `Improved` వంటి కార్డులలో పొడవైన పదాలు/ఫైల్ పేర్ల వల్ల CSS grid వెడల్పు దాటి అడ్డంగా scroll/overflow అవుతున్న సమస్యను `minmax(0, 1fr)`, `overflow-x: hidden`, మరియు `overflow-wrap: anywhere` తో సరిచేసి సేవ్ చేశాము.
+
 ### 11:57 IST — COMBINE (`merge`): `fix/ios-print-preview` ను `main` లోకి కలపడం & GitHub Push
 - **బ్రాంచ్ / ఐడీ:** `main` (`e5b15df`, `fix/ios-print-preview` నుండి మెర్జ్)
 - **ఏం జరిగింది & ఎందుకు:** iOS Safari Print Preview లో text-size inflation వల్ల Panchanga, Dasha, Ashtakavarga, Footer పంక్తులు ఒకదానిపై ఒకటి పడే సమస్యను సరిచేసి, యజమాని ఆమోదంతో `main` లోకి Merge చేసి GitHub (`origin`) కు Push చేశాము.
