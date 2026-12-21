@@ -6,6 +6,10 @@
 
 ## 2026-12-21
 
+### 10:42 IST — [Fixed] Prevent Left/Right Edge Cropping in Native A4 Print (`@media print`)
+- **Files:** `apps/web/src/styles/printReport.css`
+- **Change:** Reset `.print-preview-viewport` (`display: block`, `padding: 0`, `overflow: visible`) and `.print-doc-container` / `.print-page` (`min-width: 0`, `max-width: 100%`) inside `@media print` so the `210mm` preview minimum width no longer overflows the `190mm` printable A4 area (`@page` `10mm` left/right margins).
+
 ### 10:30 IST — [Modified] Trim PWA Precache to App Shell + Core Pages & Add 100-Entry Runtime Cache Limit
 - **Files:** `apps/web/public/sw.js`, `apps/web/vite.config.ts`, `apps/web/tests/serviceWorker.test.mjs`
 - **Change:** Reduced `PRECACHE_ASSETS` in `sw.js` to App Shell (`index.html`, `manifest`, `logo.png`, `icon-192.png`) plus `BUILD_ASSETS` traced in `vite.config.ts` only from `index.html`, `JatakaPage`, and `DailyPanchangaPage` (excluding `jsPDF`, `html2canvas`, `chakra.webp`, `lessons.json`, and other lazy page chunks), added a 100-entry runtime cache limit (`MAX_RUNTIME_CACHE_ENTRIES = 100`) that preserves precached entries, and updated `serviceWorker.test.mjs`.
