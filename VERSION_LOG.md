@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 09:40 IST — COMBINE (`merge`): `fix/local-sunrise-selection` ను `main` లోకి కలపడం & GitHub Push
+- **బ్రాంచ్ / ఐడీ:** `main` (`ecb7495`, `fix/local-sunrise-selection` నుండి మెర్జ్)
+- **ఏం జరిగింది & ఎందుకు:** స్థానిక తేదీ ఆధారిత Sunrise/Sunset, Vaara, Hora, మరియు Daily Muhurats ఎంపిక సరిదిద్దులను యజమాని పరీక్షించి ఆమోదించిన తర్వాత `main` లోకి Merge చేసి GitHub (`origin`) కు Push చేశాము.
+
 ### 09:28 IST — SAVE (`commit`): `Align sunrise, sunset, Vaara, Hora, and daily muhurats to local calendar date`
 - **బ్రాంచ్ / ఐడీ:** `fix/local-sunrise-selection`
 - **ఏం జరిగింది & ఎందుకు:** `nityaKarma.ts` లోని `resolveLocalSolarEvent` పద్ధతిని shared helper (`localSolar.ts`) గా చేసి Daily Panchanga, Astro Clock, Hora, మరియు Muhurtha Scan లలో వాడాము. దీనివల్ల Singapore, Delhi (వేసవి), ఈశాన్య భారతదేశం వంటి ప్రాంతాల్లోనూ స్థానిక తేదీకి సరిపోయే sunrise/sunset తో పాటు Vaara, Rahu Kalam, Yamaganda, Gulika సరిగ్గా వస్తాయి (Bengaluru/Hyderabad ఫలితాలు ఏమీ మారవు).
