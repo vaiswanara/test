@@ -1,6 +1,7 @@
-import { computePanchang, computePlanets, julianDay, type AyanamshaMode, type PanchangSnapshot } from "../engine/panchangam";
+import { computePlanets, julianDay, type AyanamshaMode, type PanchangSnapshot } from "../engine/panchangam";
 import type { City } from "../engine/cities";
 import { localToUtc } from "./format";
+import { computeLocalPanchang } from "./localSolar";
 
 export const TITHI_NAMES = [
   "Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami",
@@ -423,7 +424,7 @@ export function calculatePanchangaDay(date: string, time: string, city: City, ay
   const [year, month, day] = date.split("-").map(Number);
   const { hourUt, epochMs: epoch } = localToUtc(date, time, city.timeZone);
   const jd = julianDay(year, month, day, hourUt);
-  const panchang = computePanchang(year, month, day, city.latitude, city.longitude, city.altitude, ayanamsha);
+  const panchang = computeLocalPanchang(date, city, ayanamsha);
   const planets = computePlanets(jd, ayanamsha);
   const moon = planets.find(({ name }) => name === "Moon");
   const weekday = calendarDate.getUTCDay();
