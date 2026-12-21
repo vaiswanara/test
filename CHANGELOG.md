@@ -6,6 +6,10 @@
 
 ## 2026-12-21
 
+### 10:22 IST — [Added] URL Query Sync, Browser Back/Forward (`popstate`), `tab=sandhya` & Dynamic `document.title`
+- **Files:** `apps/web/src/lib/urlNavigation.ts`, `apps/web/src/App.tsx`, `apps/web/src/components/DailyPanchangaPage.tsx`, `apps/web/tests/urlNavigation.test.ts`
+- **Change:** Synced page and Daily Panchanga tab transitions (`?page=panchanga&tab=sandhya`) with `window.history.pushState` while preserving other query parameters, added a `popstate` listener in `App.tsx` for browser Back/Forward support, updated `document.title` per active page/tab, and added unit tests in `urlNavigation.test.ts`.
+
 ### 10:15 IST — [Modified] Sync `package-lock.json` with `esbuild` DevDependency
 - **Files:** `package-lock.json`
 - **Change:** Ran `npm install` so `package-lock.json` matches the added `esbuild` devDependency in `apps/web/package.json` for `npm ci`.
