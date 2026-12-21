@@ -19,8 +19,8 @@ const GDRIVE_EMAIL_KEY = "ejataka-gdrive-email";
 const GDRIVE_LAST_SYNC_KEY = "ejataka-gdrive-last-synced-at";
 const GDRIVE_AUTO_SYNC_KEY = "ejataka-gdrive-auto-sync";
 const GDRIVE_FILE_ID_KEY = "ejataka-gdrive-file-id";
-const GDRIVE_TOKEN_KEY = "ejataka-gdrive-token";
-const GDRIVE_TOKEN_EXP_KEY = "ejataka-gdrive-token-exp";
+const LEGACY_GDRIVE_TOKEN_KEY = "ejataka-gdrive-token";
+const LEGACY_GDRIVE_TOKEN_EXP_KEY = "ejataka-gdrive-token-exp";
 
 export const CLOUD_SYNC_CHANGE_EVENT = "ejataka-cloud-sync-changed";
 const SYNC_FILE_NAME = "ejataka-master-sync.json";
@@ -234,19 +234,18 @@ function loadGisScript(): Promise<void> {
   return gisLoadPromise;
 }
 
+function purgeLegacyStoredToken(): void {
+  try {
+    localStorage.removeItem(LEGACY_GDRIVE_TOKEN_KEY);
+    localStorage.removeItem(LEGACY_GDRIVE_TOKEN_EXP_KEY);
+  } catch { }
+}
+
 function getCachedToken(): string | null {
+  purgeLegacyStoredToken();
   if (memoryAccessToken && Date.now() < memoryTokenExpiresAt - 60_000) {
     return memoryAccessToken;
   }
-  try {
-    const token = localStorage.getItem(GDRIVE_TOKEN_KEY);
-    const exp = Number(localStorage.getItem(GDRIVE_TOKEN_EXP_KEY) || "0");
-    if (token && Number.isFinite(exp) && Date.now() < exp - 60_000) {
-      memoryAccessToken = token;
-      memoryTokenExpiresAt = exp;
-      return token;
-    }
-  } catch { }
   return null;
 }
 
@@ -254,19 +253,13 @@ function saveCachedToken(token: string, expiresInSec: number): void {
   const exp = Date.now() + expiresInSec * 1000;
   memoryAccessToken = token;
   memoryTokenExpiresAt = exp;
-  try {
-    localStorage.setItem(GDRIVE_TOKEN_KEY, token);
-    localStorage.setItem(GDRIVE_TOKEN_EXP_KEY, String(exp));
-  } catch { }
+  purgeLegacyStoredToken();
 }
 
 function clearCachedToken(): void {
   memoryAccessToken = null;
   memoryTokenExpiresAt = 0;
-  try {
-    localStorage.removeItem(GDRIVE_TOKEN_KEY);
-    localStorage.removeItem(GDRIVE_TOKEN_EXP_KEY);
-  } catch { }
+  purgeLegacyStoredToken();
 }
 
 async function requestAccessToken(interactive: boolean): Promise<string> {
@@ -357,7 +350,7 @@ async function findRemoteSyncFile(accessToken: string): Promise<{ id: string; mo
 
   const query = encodeURIComponent(`name='${SYNC_FILE_NAME}' and trashed=false`);
   const res = await fetch(
-    `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${query}&fields=files(id,name,modifiedTime)&pageSize=1`,
+    `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${query}&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)&pageSize=10`,
     { headers: { Authorization: `Bearer ${accessToken}` } }
   );
   if (!res.ok) {
@@ -501,6 +494,19 @@ export async function syncWithGoogleDrive(options?: { interactive?: boolean }): 
         const lastSyncedAt = Number(localStorage.getItem(GDRIVE_LAST_SYNC_KEY) || "0");
         const localModifiedAt = getLocalDataModifiedAt();
         if (mergeResult.changedLocal || localModifiedAt > lastSyncedAt || lastSyncedAt === 0) {
+          // Guard against concurrent modification from another device before overwriting
+          const latestCheck = await findRemoteSyncFile(token);
+          if (
+            latestCheck &&
+            latestCheck.id === remoteFile.id &&
+            remoteFile.modifiedTime &&
+            latestCheck.modifiedTime &&
+            latestCheck.modifiedTime !== remoteFile.modifiedTime
+          ) {
+            const newerRemotePayload = await downloadRemoteSyncFile(token, remoteFile.id);
+            const remerge = applyMasterBackupPayload(newerRemotePayload, { mode: "merge" });
+            profilesCount = remerge.profilesCount;
+          }
           const freshPayload = buildMasterBackupPayload();
           await uploadSyncFile(token, freshPayload, remoteFile.id);
         }

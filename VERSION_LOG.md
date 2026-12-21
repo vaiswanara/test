@@ -12,6 +12,12 @@
 
 ---
 
+## 2026-12-21
+
+### 07:55 IST — SAVE (`commit`): `Harden security headers, Drive token storage, backup/restore, and profile/city validation`
+- **బ్రాంచ్ / ఐడీ:** `fix/security-and-data-protection`
+- **ఏం జరిగింది & ఎందుకు:** `sandesh.php` తొలగింపు, `epata-admin.html` మరియు `.vs/` ను Git tracking నుండి వేరు చేయడం, `.gitignore` లో `*.key`/`*.pem`/backups చేర్చడం, Cloudflare `_headers` (CSP, HSTS, security headers), `fetch-profile.js` CORS పరిమితి, Google Drive token ను కేవలం RAM లోనే ఉంచడం, `masterBackup.ts` లో custom cities/categories & atomic restore validation, మరియు profiles/cities validation + unknown city warning లను జోడించి సేవ్ చేశాము.
+
 ## 2026-12-20
 
 ### 23:14 IST — COMBINE (`merge`): `fix/remove-daily-panchanga-time-input` ను `main` లోకి కలపడం & GitHub Push

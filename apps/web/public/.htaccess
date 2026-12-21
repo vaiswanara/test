@@ -12,12 +12,6 @@ Options -Indexes
     Header set Pragma "no-cache"
     Header set Expires 0
   </FilesMatch>
-
-  # Protect sandesh.php admin portal from caching and clickjacking
-  <Files "sandesh.php">
-    Header set Cache-Control "no-cache, no-store, must-revalidate"
-    Header set X-Frame-Options "SAMEORIGIN"
-  </Files>
 </IfModule>
 
 # Enable Gzip Compression for lightning fast loading

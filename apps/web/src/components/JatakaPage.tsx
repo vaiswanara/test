@@ -2,6 +2,7 @@ import { lazy, Suspense, useState, useMemo, useEffect, startTransition } from "r
 import {
   cityByKey,
   getAllCities,
+  isKnownCityKey,
   saveCustomCity,
   type City,
 } from "../engine/cities";
@@ -603,7 +604,12 @@ export default function JatakaPage({
     setGotram(profile.gotram || "");
     setGotraId(profile.gotraId);
     setNotes(profile.notes || "");
-    setProfileMessage(`${profile.name}'s details loaded. Select Apply to calculate.`);
+    const missingCity = !profile.manualCoords && !isKnownCityKey(profile.cityKey);
+    setProfileMessage(
+      missingCity
+        ? `Warning: City "${profile.cityKey}" was not found locally. Using ${cityByKey(profile.cityKey).name} fallback — please verify or set coordinates manually.`
+        : `${profile.name}'s details loaded. Select Apply to calculate.`,
+    );
     setProfileTab("manual");
   };
 

@@ -4,6 +4,12 @@
 
 ---
 
+## 2026-12-21
+
+### 07:55 IST — [Fixed] Harden Security Headers, Token Storage, Backup/Restore & Profile/City Validation
+- **Files:** `.gitignore`, `apps/web/public/.htaccess`, `apps/web/public/_headers`, `apps/web/public/sandesh.php` (removed), `apps/web/functions/api/fetch-profile.js`, `functions/api/fetch-profile.js`, `apps/web/src/lib/googleDriveSync.ts`, `apps/web/src/lib/masterBackup.ts`, `apps/web/src/engine/cities.ts`, `apps/web/src/lib/profiles.ts`, `apps/web/src/components/ProfilesPage.tsx`, `apps/web/src/components/JatakaPage.tsx`
+- **Change:** Removed unused `sandesh.php`, untracked local-only files (`epata-admin.html`, `.vs/`, `.ejataka-backups/`), added `.gitignore` patterns, added Cloudflare Pages `_headers` with CSP/HSTS/security headers, restricted `fetch-profile.js` CORS to allowed origins, moved Google Drive OAuth token to RAM-only with conflict-checked sync, added `customCities` & `profileCategories` to Master Backup with atomic restore validation and IndexedDB mirroring, and added strict calendar/coordinate validation plus unknown-city UI warnings.
+
 ## 2026-12-20
 
 ### 23:08 IST — [Modified] Remove Time Input from Daily Panchanga Controls & Auto-Refresh Sankalpa Time

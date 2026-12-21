@@ -32,11 +32,44 @@ export const CITIES: City[] = [
 
 export const CUSTOM_CITIES_STORAGE_KEY = "ejataka-custom-cities";
 
+export function isValidCustomCity(raw: unknown): raw is City {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
+  const c = raw as Record<string, unknown>;
+  return (
+    typeof c.key === "string" &&
+    c.key.trim().length > 0 &&
+    typeof c.name === "string" &&
+    c.name.trim().length > 0 &&
+    typeof c.latitude === "number" &&
+    Number.isFinite(c.latitude) &&
+    c.latitude >= -90 &&
+    c.latitude <= 90 &&
+    typeof c.longitude === "number" &&
+    Number.isFinite(c.longitude) &&
+    c.longitude >= -180 &&
+    c.longitude <= 180 &&
+    (c.altitude === undefined || (typeof c.altitude === "number" && Number.isFinite(c.altitude))) &&
+    typeof c.timeZone === "string" &&
+    c.timeZone.trim().length > 0
+  );
+}
+
 export function readCustomCities(): City[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = localStorage.getItem(CUSTOM_CITIES_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isValidCustomCity).map((c) => ({
+      ...c,
+      key: c.key.trim(),
+      name: c.name.trim(),
+      telugu: typeof c.telugu === "string" && c.telugu.trim() ? c.telugu.trim() : c.name.trim(),
+      altitude: typeof c.altitude === "number" && Number.isFinite(c.altitude) ? c.altitude : 0,
+      timeZone: c.timeZone.trim(),
+      isCustom: true,
+    }));
   } catch {
     return [];
   }
@@ -45,8 +78,18 @@ export function readCustomCities(): City[] {
 export function saveCustomCity(city: City): void {
   if (typeof window === "undefined") return;
   try {
-    const current = readCustomCities().filter((c) => c.key !== city.key);
-    localStorage.setItem(CUSTOM_CITIES_STORAGE_KEY, JSON.stringify([...current, { ...city, isCustom: true }]));
+    const normalizedKey = CITIES.some((c) => c.key === city.key)
+      ? `custom_${city.key}`
+      : city.key;
+    const candidate: City = {
+      ...city,
+      key: normalizedKey,
+      altitude: Number.isFinite(city.altitude) ? city.altitude : 0,
+      isCustom: true,
+    };
+    if (!isValidCustomCity(candidate)) return;
+    const current = readCustomCities().filter((c) => c.key !== candidate.key);
+    localStorage.setItem(CUSTOM_CITIES_STORAGE_KEY, JSON.stringify([...current, candidate]));
   } catch (err) {
     console.error("Failed to save custom city:", err);
   }
@@ -63,10 +106,20 @@ export function deleteCustomCity(key: string): void {
 }
 
 export function getAllCities(): City[] {
-  return [...CITIES, ...readCustomCities()];
+  const custom = readCustomCities();
+  const customKeys = new Set(custom.map((c) => c.key));
+  return [...custom, ...CITIES.filter((c) => !customKeys.has(c.key))];
+}
+
+export function findCityByKey(key: string): City | undefined {
+  if (!key) return undefined;
+  return getAllCities().find((c) => c.key === key);
+}
+
+export function isKnownCityKey(key: string): boolean {
+  return findCityByKey(key) !== undefined;
 }
 
 export function cityByKey(key: string): City {
-  const all = getAllCities();
-  return all.find((c) => c.key === key) ?? CITIES[0];
+  return findCityByKey(key) ?? CITIES[0];
 }
