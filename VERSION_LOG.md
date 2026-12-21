@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 10:24 IST — COMBINE (`merge`): `feature/url-navigation` ను `main` లోకి కలపడం & GitHub Push
+- **బ్రాంచ్ / ఐడీ:** `main` (`78242c5`, `feature/url-navigation` నుండి మెర్జ్)
+- **ఏం జరిగింది & ఎందుకు:** URL query sync (`?page=`, `?tab=sandhya`), `popstate` (Back/Forward), మరియు dynamic `document.title` మార్పులను యజమాని పరీక్షించి ఆమోదించిన తర్వాత `main` లోకి Merge చేసి GitHub (`origin`) కు Push చేశాము.
+
 ### 10:22 IST — SAVE (`commit`): `Sync URL ?page= and ?tab=sandhya with pushState, popstate, and document.title`
 - **బ్రాంచ్ / ఐడీ:** `feature/url-navigation`
 - **ఏం జరిగింది & ఎందుకు:** `handleSelectPage` లో ఇతర query params చెడిపోకుండా `?page=` అప్‌డేట్ చేయడం, `popstate` ద్వారా Browser Back/Forward పనిచేసేలా చేయడం, `?page=panchanga&tab=sandhya` సపోర్ట్, మరియు `document.title` అప్‌డేట్ చేసి tests తో పరీక్షించి సేవ్ చేశాము.
