@@ -1187,8 +1187,20 @@
     display: none !important;
   }
 
-  .print-doc-container {
+  .print-preview-viewport {
+    display: block !important;
     width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  .print-doc-container {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
     max-width: 100% !important;
     gap: 0 !important;
     margin: 0 !important;
@@ -1198,9 +1210,12 @@
 
   .print-page {
     width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
     min-height: 270mm !important;
     height: auto !important;
-    padding: 2mm 0 6mm !important;
+    padding: 2mm 2mm 6mm !important;
+    box-sizing: border-box !important;
     box-shadow: none !important;
     border: none !important;
     margin: 0 !important;
@@ -1208,6 +1223,11 @@
     break-after: page !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  .print-charts-row,
+  .print-table {
+    max-width: 100% !important;
   }
 
   .print-page:last-child {
