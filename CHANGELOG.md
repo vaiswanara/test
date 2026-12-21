@@ -6,6 +6,10 @@
 
 ## 2026-12-21
 
+### 10:30 IST — [Modified] Trim PWA Precache to App Shell + Core Pages & Add 100-Entry Runtime Cache Limit
+- **Files:** `apps/web/public/sw.js`, `apps/web/vite.config.ts`, `apps/web/tests/serviceWorker.test.mjs`
+- **Change:** Reduced `PRECACHE_ASSETS` in `sw.js` to App Shell (`index.html`, `manifest`, `logo.png`, `icon-192.png`) plus `BUILD_ASSETS` traced in `vite.config.ts` only from `index.html`, `JatakaPage`, and `DailyPanchangaPage` (excluding `jsPDF`, `html2canvas`, `chakra.webp`, `lessons.json`, and other lazy page chunks), added a 100-entry runtime cache limit (`MAX_RUNTIME_CACHE_ENTRIES = 100`) that preserves precached entries, and updated `serviceWorker.test.mjs`.
+
 ### 10:22 IST — [Added] URL Query Sync, Browser Back/Forward (`popstate`), `tab=sandhya` & Dynamic `document.title`
 - **Files:** `apps/web/src/lib/urlNavigation.ts`, `apps/web/src/App.tsx`, `apps/web/src/components/DailyPanchangaPage.tsx`, `apps/web/tests/urlNavigation.test.ts`
 - **Change:** Synced page and Daily Panchanga tab transitions (`?page=panchanga&tab=sandhya`) with `window.history.pushState` while preserving other query parameters, added a `popstate` listener in `App.tsx` for browser Back/Forward support, updated `document.title` per active page/tab, and added unit tests in `urlNavigation.test.ts`.

@@ -125,10 +125,46 @@ export default defineConfig({
       writeBundle({ dir }, bundle) {
         if (!dir) return;
         const worker = readFileSync(new URL("./public/sw.js", import.meta.url), "utf8");
-        const assets = Object.keys(bundle)
-          .filter((file) => file.startsWith("assets/"))
-          .sort()
-          .map((file) => "./" + file);
+        const precacheSet = new Set<string>();
+        const visited = new Set<string>();
+
+        const collectChunkGraph = (fileName: string) => {
+          if (visited.has(fileName)) return;
+          visited.add(fileName);
+          const item = bundle[fileName];
+          if (!item || item.type !== "chunk") return;
+          if (fileName.startsWith("assets/")) precacheSet.add("./" + fileName);
+          for (const imp of item.imports) {
+            collectChunkGraph(imp);
+          }
+          const meta = (item as unknown as {
+            viteMetadata?: { importedCss?: Set<string>; importedAssets?: Set<string> };
+          }).viteMetadata;
+          if (meta?.importedCss) {
+            for (const css of meta.importedCss) {
+              if (css.startsWith("assets/")) precacheSet.add("./" + css);
+            }
+          }
+          if (meta?.importedAssets) {
+            for (const asset of meta.importedAssets) {
+              if (asset.startsWith("assets/")) precacheSet.add("./" + asset);
+            }
+          }
+        };
+
+        for (const [fileName, item] of Object.entries(bundle)) {
+          if (item.type !== "chunk") continue;
+          const id = item.facadeModuleId?.replaceAll("\\", "/") ?? "";
+          if (
+            (item.isEntry && id.endsWith("/index.html")) ||
+            id.endsWith("/src/components/JatakaPage.tsx") ||
+            id.endsWith("/src/components/DailyPanchangaPage.tsx")
+          ) {
+            collectChunkGraph(fileName);
+          }
+        }
+
+        const assets = [...precacheSet].sort();
         const revision = createHash("sha256")
           .update(JSON.stringify([worker, assets, gitCommit]))
           .digest("hex").slice(0, 12);

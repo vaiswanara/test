@@ -1,15 +1,18 @@
 const CACHE_PREFIX = "e-jataka-";
 const CACHE_NAME = CACHE_PREFIX + (/* build revision */ "dev");
+const MAX_RUNTIME_CACHE_ENTRIES = 100;
 const BUILD_ASSETS = /* build assets */ [];
 const BUILD_URLS = new Set(BUILD_ASSETS.map((path) => new URL(path, self.registration.scope).href));
 const PRECACHE_ASSETS = [
-  "./", "./index.html", "./jataka.html", "./lessons.json",
-  "./html2canvas.min.js", "./jspdf.umd.min.js",
-  "./manifest.webmanifest", "./manifest.json", "./logo.png",
-  "./icon-192.png?v=4", "./icon-512.png?v=4", "./icon-maskable-192.png?v=4",
-  "./icon-maskable-512.png?v=4", "./icons/chakra.webp",
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./manifest.json",
+  "./logo.png",
+  "./icon-192.png?v=4",
   ...BUILD_ASSETS,
 ];
+const PRECACHE_URLS = new Set(PRECACHE_ASSETS.map((path) => new URL(path, self.registration.scope).href));
 
 self.addEventListener("install", (event) => {
   if (!BUILD_URLS.size) {
@@ -91,6 +94,16 @@ async function serveNavigation(request) {
   }
 }
 
+async function trimRuntimeCache(cache) {
+  if (typeof cache.keys !== "function" || typeof cache.delete !== "function") return;
+  const requests = await cache.keys();
+  const runtimeRequests = requests.filter((req) => !PRECACHE_URLS.has(req.url));
+  const excess = runtimeRequests.length - MAX_RUNTIME_CACHE_ENTRIES;
+  if (excess > 0) {
+    await Promise.all(runtimeRequests.slice(0, excess).map((req) => cache.delete(req)));
+  }
+}
+
 async function serveBuildAsset(request) {
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(request);
@@ -103,7 +116,12 @@ async function serveBuildAsset(request) {
       if (oldAsset) return oldAsset;
     }
   }
-  return fetch(request);
+  const response = await fetch(request);
+  if (response && response.ok && (response.type === "basic" || response.type === "default") && typeof cache.put === "function") {
+    await cache.put(request, response.clone()).catch(() => {});
+    await trimRuntimeCache(cache).catch(() => {});
+  }
+  return response;
 }
 
 self.addEventListener("fetch", (event) => {
@@ -126,8 +144,9 @@ self.addEventListener("fetch", (event) => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(request);
     const refresh = fetch(request).then(async (response) => {
-      if (response.ok && response.type === "basic") {
+      if (response.ok && response.type === "basic" && typeof cache.put === "function") {
         await cache.put(request, response.clone()).catch(() => {});
+        await trimRuntimeCache(cache).catch(() => {});
       }
       return response;
     }).catch(() => cached ?? Response.error());

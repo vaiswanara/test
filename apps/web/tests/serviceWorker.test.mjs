@@ -27,10 +27,25 @@ function worker({ production = true, network = fetch, expire = false } = {}) {
           if (options?.ignoreSearch) url.search = "";
           return stored.get(name)?.get(url.href);
         },
+        put: async (request, response) => {
+          if (!stored.has(name)) stored.set(name, new Map());
+          const url = new URL(request.url ?? request).href;
+          stored.get(name).set(url, response);
+        },
+        keys: async () => {
+          const map = stored.get(name);
+          return map ? [...map.keys()].map((href) => ({ url: href })) : [];
+        },
+        delete: async (request) => {
+          const url = new URL(request.url ?? request).href;
+          return stored.get(name)?.delete(url) ?? false;
+        },
       }),
     },
   });
+  let pending = [];
   return {
+    stored,
     store(name, path, response) {
       if (!stored.has(name)) stored.set(name, new Map());
       stored.get(name).set(new URL(path, scope).href, response);
@@ -40,8 +55,13 @@ function worker({ production = true, network = fetch, expire = false } = {}) {
       events.get("fetch")({
         request: { url: new URL(path, scope).href, method: "GET", mode },
         respondWith: (promise) => { response = promise; },
+        waitUntil: (promise) => { pending.push(promise); },
       });
       return response;
+    },
+    async flush() {
+      await Promise.allSettled(pending);
+      pending = [];
     },
   };
 }
@@ -76,4 +96,41 @@ test("an already-open tab can load a hashed chunk from the preceding build", asy
   app.store("e-jataka-old", "./assets/ResearchPage-old.js", oldChunk);
   assert.equal(await app.request("./assets/ResearchPage-old.js", "cors"), oldChunk);
   assert.equal((await app.request("./assets/ResearchPage-unknown.js", "cors")).status, 404);
+});
+
+test("precache list includes only App Shell and excludes heavy optional assets", () => {
+  assert.match(source, /"\.\/index\.html"/);
+  assert.match(source, /"\.\/manifest\.webmanifest"/);
+  assert.match(source, /"\.\/logo\.png"/);
+  assert.match(source, /"\.\/icon-192\.png\?v=4"/);
+  assert.doesNotMatch(source, /jspdf\.umd\.min\.js/);
+  assert.doesNotMatch(source, /html2canvas\.min\.js/);
+  assert.doesNotMatch(source, /chakra\.webp/);
+  assert.doesNotMatch(source, /lessons\.json/);
+  assert.doesNotMatch(source, /icon-512\.png/);
+});
+
+test("runtime cache enforces 100-entry limit without evicting precached App Shell assets", async () => {
+  const app = worker({
+    network: async () => ({
+      ok: true,
+      type: "basic",
+      clone() { return this; },
+    }),
+  });
+  app.store("e-jataka-new", "./index.html", new Response("shell"));
+  app.store("e-jataka-new", "./assets/main-new.js", new Response("main"));
+
+  for (let i = 0; i < 105; i++) {
+    await app.request(`./lessons/lesson-${i}.json`, "cors");
+    await app.flush();
+  }
+
+  const cacheMap = app.stored.get("e-jataka-new");
+  assert.ok(cacheMap.has(new URL("./index.html", scope).href));
+  assert.ok(cacheMap.has(new URL("./assets/main-new.js", scope).href));
+  // 2 precached entries + max 100 runtime entries = 102
+  assert.equal(cacheMap.size, 102);
+  assert.equal(cacheMap.has(new URL("./lessons/lesson-0.json", scope).href), false);
+  assert.equal(cacheMap.has(new URL("./lessons/lesson-104.json", scope).href), true);
 });
