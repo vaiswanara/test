@@ -1,10 +1,11 @@
 import type { City } from "../engine/cities";
-import { computeHouses, computePanchang, computePlanets, type PanchangSnapshot } from "../engine/panchangam";
+import { computeHouses, computePlanets, type PanchangSnapshot } from "../engine/panchangam";
 import { calculatePersonBala, type BalaPerson, type PersonBalaResult } from "./bala";
 import { AYANAMSHA_MODE, calculateMuhurthaDoshas, calculateVarjyamWindows,
   evaluatePanchangaShuddhi, findSankrantiWindow, type ActiveDosha } from "./doshas";
 import type { EclipseEvent } from "./eclipseCatalog";
 import { localToUtc, rashiIndex, RASHIS } from "./format";
+import { computeLocalPanchang } from "./localSolar";
 import { calculateLunarMasa, checkMuhurthaEvent, EVENT_RULES, MAX_MUHURTHA_SEARCH_DAYS, type EventType } from "./muhurthaFinder";
 import type { AppSettings } from "./settings";
 
@@ -71,7 +72,7 @@ export function scanMuhurtha(
     const [year, month, day] = isoDate.split("-").map(Number);
 
     // 1. Panchanga at Sunrise
-    const panchang = computePanchang(year, month, day, city.latitude, city.longitude, city.altitude, AYANAMSHA_MODE);
+    const panchang = computeLocalPanchang(isoDate, city, AYANAMSHA_MODE);
     const masaObj = calculateLunarMasa(panchang);
     const masaName = masaObj.name;
 

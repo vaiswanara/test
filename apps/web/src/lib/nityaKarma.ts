@@ -1,12 +1,17 @@
 import type { City } from "../engine/cities";
-import { computeSunrise, computeSunset } from "../engine/panchangam";
 import { utcOffsetHours } from "./format";
+import {
+  localIsoDate,
+  MS_PER_DAY,
+  MS_PER_HOUR,
+  MS_PER_MINUTE,
+  resolveLocalSolarEvent,
+  shiftIsoDate,
+} from "./localSolar";
+
+export { localIsoDate, MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE, resolveLocalSolarEvent, shiftIsoDate };
 
 export type TimeFormatMode = "standard" | "vedic";
-
-export const MS_PER_MINUTE = 60_000;
-export const MS_PER_HOUR = 3_600_000;
-export const MS_PER_DAY = 24 * MS_PER_HOUR;
 
 // Vedic time conversion constants
 export const MS_PER_GHATI = 24 * MS_PER_MINUTE; // 1 Ghati = 24 minutes
@@ -63,66 +68,6 @@ export interface NityaKarmaDayResult {
   solar: SolarDetails;
   sandhyas: SandhyaPeriod[];
   kalas: NityaKarmaKalaItem[];
-}
-
-export function shiftIsoDate(dateStr: string, deltaDays: number): string {
-  const [y, m, d] = dateStr.split("-").map(Number);
-  const utc = Date.UTC(y, m - 1, d + deltaDays);
-  return new Date(utc).toISOString().slice(0, 10);
-}
-
-function localIsoDate(epochMs: number, timeZone: string): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date(epochMs));
-  const map: Record<string, string> = {};
-  for (const part of parts) {
-    if (part.type !== "literal") map[part.type] = part.value;
-  }
-  return `${map.year}-${map.month}-${map.day}`;
-}
-
-/**
- * Resolves visual sunrise or sunset for a local calendar date in `city.timeZone`.
- * Searches adjacent UTC dates because the WASM engine starts its search at 00:00 UT (sunrise)
- * or 12:00 UT (sunset). Returns null if unavailable (e.g., polar day/night).
- */
-export function resolveLocalSolarEvent(
-  dateStr: string,
-  city: Pick<City, "latitude" | "longitude" | "altitude" | "timeZone">,
-  kind: "sunrise" | "sunset",
-): number | null {
-  const [y, m, d] = dateStr.split("-").map(Number);
-  if (!y || !m || !d) return null;
-  const baseUtcMidnight = Date.UTC(y, m - 1, d, 0, 0, 0);
-  const fallbackHour = kind === "sunrise" ? 6 : 18;
-  const computeFn = kind === "sunrise" ? computeSunrise : computeSunset;
-
-  for (const offsetDays of [0, -1, 1]) {
-    const candidateMs = baseUtcMidnight + offsetDays * MS_PER_DAY;
-    const dt = new Date(candidateMs);
-    const eventMs = computeFn(
-      dt.getUTCFullYear(),
-      dt.getUTCMonth() + 1,
-      dt.getUTCDate(),
-      city.latitude,
-      city.longitude,
-      city.altitude,
-    );
-    if (!Number.isFinite(eventMs)) continue;
-    // The engine falls back to 06:00 / 18:00 UTC when polar rise/set fails.
-    if (Math.abs(city.latitude) >= 65 && eventMs === candidateMs + fallbackHour * MS_PER_HOUR) {
-      continue;
-    }
-    const localDate = localIsoDate(eventMs, city.timeZone);
-    if (localDate === dateStr) {
-      return eventMs;
-    }
-  }
-  return null;
 }
 
 /**

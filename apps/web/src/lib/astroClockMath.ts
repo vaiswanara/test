@@ -8,6 +8,7 @@ import {
   type PanchangSnapshot,
 } from "../engine/panchangam";
 import { type City } from "../engine/cities";
+import { computeLocalPanchang, localIsoDate, localWeekdayIndex, shiftIsoDate } from "./localSolar";
 
 export const RASI_NAMES = [
   "Mesha",
@@ -433,16 +434,10 @@ export function computeClockData(
   const instantYoga = readClockAnga(engine.calculate_yoga(jd, ayanamsha), readNamed);
   const instantKarana = readClockAnga(engine.calculate_karana(jd), readNamed);
 
-  // Daily Panchang for Sunrise and Sunset (returned in milliseconds from engine)
-  const todayPanchang = loadDay(
-    y,
-    m,
-    d,
-    city.latitude,
-    city.longitude,
-    city.altitude,
-    ayanamsha
-  );
+  const todayDateStr = `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+  // Daily Panchang for Sunrise and Sunset (aligned to local calendar date in city.timeZone)
+  const todayPanchang = computeLocalPanchang(todayDateStr, city, ayanamsha, loadDay);
 
   let sunriseMs = todayPanchang.sunrise;
   let sunsetMs = todayPanchang.sunset;
@@ -451,39 +446,17 @@ export function computeClockData(
 
   // If current moment is before today's sunrise, the Vedic day started at yesterday's sunrise!
   if (simTimeMs < sunriseMs) {
-    const prevDate = new Date(simTimeMs - 86400000);
-    const py = prevDate.getUTCFullYear();
-    const pm = prevDate.getUTCMonth() + 1;
-    const pd = prevDate.getUTCDate();
-    const prevPanchang = loadDay(
-      py,
-      pm,
-      pd,
-      city.latitude,
-      city.longitude,
-      city.altitude,
-      ayanamsha
-    );
+    const prevDateStr = shiftIsoDate(todayDateStr, -1);
+    const prevPanchang = computeLocalPanchang(prevDateStr, city, ayanamsha, loadDay);
     nextSunriseMs = sunriseMs;
     sunriseMs = prevPanchang.sunrise;
     sunsetMs = prevPanchang.sunset;
     vedicVaraName = prevPanchang.vara;
   } else {
     // Tomorrow's sunrise for exact night span
-    const tomorrowDate = new Date(simTimeMs + 86400000);
-    const ty = tomorrowDate.getUTCFullYear();
-    const tm = tomorrowDate.getUTCMonth() + 1;
-    const td = tomorrowDate.getUTCDate();
+    const tomorrowDateStr = shiftIsoDate(todayDateStr, 1);
     try {
-      const tomorrowPanchang = loadDay(
-        ty,
-        tm,
-        td,
-        city.latitude,
-        city.longitude,
-        city.altitude,
-        ayanamsha
-      );
+      const tomorrowPanchang = computeLocalPanchang(tomorrowDateStr, city, ayanamsha, loadDay);
       nextSunriseMs = tomorrowPanchang.sunrise;
     } catch {
       nextSunriseMs = sunriseMs + 86400000;
@@ -607,9 +580,8 @@ export function computeClockData(
     Math.min(100, Math.round(((vaaraEndMs - simTimeMs) / vaaraTotalSpan) * 100))
   );
 
-  // Day of Week at Sunrise (0=Sunday, 1=Monday, ..., 6=Saturday)
-  const sunriseDate = new Date(sunriseMs);
-  const sunriseWeekday = sunriseDate.getUTCDay();
+  // Day of Week at Sunrise in city's local timezone (0=Sunday, 1=Monday, ..., 6=Saturday)
+  const sunriseWeekday = localWeekdayIndex(localIsoDate(sunriseMs, city.timeZone));
   const { isDaytime, lord: horaLordId, end: horaEndMs, remaining: horaRemPct } =
     calculateHora(sunriseMs, sunsetMs, nextSunriseMs, simTimeMs, sunriseWeekday);
 

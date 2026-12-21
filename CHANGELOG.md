@@ -6,6 +6,10 @@
 
 ## 2026-12-21
 
+### 09:28 IST — [Fixed] Align Sunrise, Sunset, Vaara, Hora & Daily Muhurats to Local Calendar Date
+- **Files:** `apps/web/src/lib/localSolar.ts`, `apps/web/src/lib/nityaKarma.ts`, `apps/web/src/lib/panchangaMath.ts`, `apps/web/src/lib/astroClockMath.ts`, `apps/web/src/lib/muhurthaScan.ts`, `apps/web/tests/localSunriseSelection.test.ts`
+- **Change:** Extracted `resolveLocalSolarEvent`, `shiftIsoDate`, `localIsoDate`, and `computeLocalPanchang` into a shared `localSolar.ts` helper so Daily Panchanga, Astro Clock, Hora, and Muhurtha Scan select the sunrise/sunset falling on the local calendar date (fixing off-by-one-day results in Singapore, summer Delhi, and NE India) and align Vaara, Rahu Kalam, Yamaganda, Gulika, and Hora weekday to the local sunrise date without modifying the WASM engine API.
+
 ### 09:02 IST — [Modified] Surface Exact Google Drive 403/HTTP Error Details in Cloud Sync
 - **Files:** `apps/web/src/lib/googleDriveSync.ts`, `apps/web/tests/googleDriveSync.test.ts`
 - **Change:** Added `formatDriveHttpError()` to parse Google Drive API JSON error responses (`reason` and `message`) into Cloud Sync error messages (and clear cached token on `insufficientPermissions`), plus a unit test verifying 403 reason/message surfacing.
