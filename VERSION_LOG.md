@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 10:17 IST — COMBINE (`merge`): `fix/tests-ci` ను `main` లోకి కలపడం
+- **బ్రాంచ్ / ఐడీ:** `main` (`29205ef`, `fix/tests-ci` నుండి మెర్జ్)
+- **ఏం జరిగింది & ఎందుకు:** `esbuild` devDependency, అన్ని 22 web tests (`183/183`) ను `test` script & CI లో చేర్చడం, 4 పాత test assertions సరిదిద్దు, మరియు publish jobs తొలగింపులను యజమాని ఆమోదించిన తర్వాత `main` లోకి Merge చేశాము.
+
 ### 10:15 IST — SAVE (`commit`): `Sync package-lock.json for esbuild devDependency`
 - **బ్రాంచ్ / ఐడీ:** `fix/tests-ci`
 - **ఏం జరిగింది & ఎందుకు:** `apps/web/package.json` లో చేర్చిన `esbuild` devDependency తో `package-lock.json` సరిపోయేలా `npm install` నడిపి (`npm ci` కోసం) సేవ్ చేశాము.
