@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 10:46 IST — COMBINE (`merge`): `fix/print-crop` ను `main` లోకి కలపడం & GitHub Push
+- **బ్రాంచ్ / ఐడీ:** `main` (`c464301`, `fix/print-crop` నుండి మెర్జ్)
+- **ఏం జరిగింది & ఎందుకు:** Native A4 Print (`@media print`) లో ఎడమ/కుడి అంచులు crop అయ్యే సమస్యను సరిచేసి, యజమాని ఆమోదించిన తర్వాత `main` లోకి Merge చేసి GitHub (`origin`) కు Push చేశాము.
+
 ### 10:42 IST — SAVE (`commit`): `Fix left/right edge cropping in native A4 print (@media print)`
 - **బ్రాంచ్ / ఐడీ:** `fix/print-crop`
 - **ఏం జరిగింది & ఎందుకు:** బ్రౌజర్ Print (`@media print`) లో `.print-doc-container` పై ఉన్న `min-width: 210mm` మరియు `.print-preview-viewport` padding వల్ల `190mm` A4 printable area దాటి ఇరువైపులా అంచులు కట్ అవుతున్నాయి; వాటిని `min-width: 0` మరియు `100%` కు మార్చి సేవ్ చేశాము.
