@@ -19,8 +19,8 @@ const GDRIVE_EMAIL_KEY = "ejataka-gdrive-email";
 const GDRIVE_LAST_SYNC_KEY = "ejataka-gdrive-last-synced-at";
 const GDRIVE_AUTO_SYNC_KEY = "ejataka-gdrive-auto-sync";
 const GDRIVE_FILE_ID_KEY = "ejataka-gdrive-file-id";
-const LEGACY_GDRIVE_TOKEN_KEY = "ejataka-gdrive-token";
-const LEGACY_GDRIVE_TOKEN_EXP_KEY = "ejataka-gdrive-token-exp";
+const GDRIVE_TOKEN_KEY = "ejataka-gdrive-token";
+const GDRIVE_TOKEN_EXP_KEY = "ejataka-gdrive-token-exp";
 
 export const CLOUD_SYNC_CHANGE_EVENT = "ejataka-cloud-sync-changed";
 const SYNC_FILE_NAME = "ejataka-master-sync.json";
@@ -234,18 +234,22 @@ function loadGisScript(): Promise<void> {
   return gisLoadPromise;
 }
 
-function purgeLegacyStoredToken(): void {
-  try {
-    localStorage.removeItem(LEGACY_GDRIVE_TOKEN_KEY);
-    localStorage.removeItem(LEGACY_GDRIVE_TOKEN_EXP_KEY);
-  } catch { }
-}
-
 function getCachedToken(): string | null {
-  purgeLegacyStoredToken();
   if (memoryAccessToken && Date.now() < memoryTokenExpiresAt - 60_000) {
     return memoryAccessToken;
   }
+  try {
+    const token = localStorage.getItem(GDRIVE_TOKEN_KEY);
+    const exp = Number(localStorage.getItem(GDRIVE_TOKEN_EXP_KEY) || "0");
+    if (token && Number.isFinite(exp) && Date.now() < exp - 60_000) {
+      memoryAccessToken = token;
+      memoryTokenExpiresAt = exp;
+      return token;
+    }
+    if (token) {
+      clearCachedToken();
+    }
+  } catch { }
   return null;
 }
 
@@ -253,13 +257,19 @@ function saveCachedToken(token: string, expiresInSec: number): void {
   const exp = Date.now() + expiresInSec * 1000;
   memoryAccessToken = token;
   memoryTokenExpiresAt = exp;
-  purgeLegacyStoredToken();
+  try {
+    localStorage.setItem(GDRIVE_TOKEN_KEY, token);
+    localStorage.setItem(GDRIVE_TOKEN_EXP_KEY, String(exp));
+  } catch { }
 }
 
 function clearCachedToken(): void {
   memoryAccessToken = null;
   memoryTokenExpiresAt = 0;
-  purgeLegacyStoredToken();
+  try {
+    localStorage.removeItem(GDRIVE_TOKEN_KEY);
+    localStorage.removeItem(GDRIVE_TOKEN_EXP_KEY);
+  } catch { }
 }
 
 async function requestAccessToken(interactive: boolean): Promise<string> {
@@ -324,7 +334,10 @@ async function fetchUserEmail(accessToken: string): Promise<string> {
     const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
-    if (!res.ok) return "";
+    if (!res.ok) {
+      if (res.status === 401) clearCachedToken();
+      return "";
+    }
     const data = (await res.json()) as { email?: string };
     return typeof data.email === "string" ? data.email : "";
   } catch {
@@ -339,6 +352,10 @@ async function findRemoteSyncFile(accessToken: string): Promise<{ id: string; mo
       `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(cachedId)}?fields=id,trashed,modifiedTime`,
       { headers: { Authorization: `Bearer ${accessToken}` } }
     );
+    if (checkRes.status === 401) {
+      clearCachedToken();
+      throw new Error("AUTH_EXPIRED");
+    }
     if (checkRes.ok) {
       const meta = (await checkRes.json()) as { id?: string; trashed?: boolean; modifiedTime?: string };
       if (meta.id && !meta.trashed) {
@@ -374,6 +391,10 @@ async function downloadRemoteSyncFile(accessToken: string, fileId: string): Prom
     { headers: { Authorization: `Bearer ${accessToken}` } }
   );
   if (!res.ok) {
+    if (res.status === 401) {
+      clearCachedToken();
+      throw new Error("AUTH_EXPIRED");
+    }
     throw new Error(`Failed to download sync data (${res.status}).`);
   }
   return res.json();
@@ -395,6 +416,10 @@ async function uploadSyncFile(accessToken: string, payload: unknown, existingFil
       }
     );
     if (!res.ok) {
+      if (res.status === 401) {
+        clearCachedToken();
+        throw new Error("AUTH_EXPIRED");
+      }
       throw new Error(`Failed to update Google Drive sync file (${res.status}).`);
     }
     const updated = (await res.json()) as { id: string };
@@ -429,6 +454,10 @@ async function uploadSyncFile(accessToken: string, payload: unknown, existingFil
     }
   );
   if (!res.ok) {
+    if (res.status === 401) {
+      clearCachedToken();
+      throw new Error("AUTH_EXPIRED");
+    }
     throw new Error(`Failed to create Google Drive sync file (${res.status}).`);
   }
   const created = (await res.json()) as { id: string };

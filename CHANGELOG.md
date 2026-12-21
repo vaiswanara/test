@@ -6,6 +6,10 @@
 
 ## 2026-12-21
 
+### 08:52 IST — [Modified] Persist Google Drive Token & Expiry in `localStorage` with 401 Cleanup & Tests
+- **Files:** `apps/web/src/lib/googleDriveSync.ts`, `apps/web/tests/googleDriveSync.test.ts`
+- **Change:** Restored `ejataka-gdrive-token` and `ejataka-gdrive-token-exp` persistence in `localStorage` so reopening before expiry auto-syncs silently without a popup, ensured HTTP `401` across all Drive API endpoints and `disconnectGoogleDrive()` clear the stored token, and added unit tests covering pre-expiry auto-sync, post-expiry `needs-reauth` + email-hint reconnect, and `401`/disconnect cleanup.
+
 ### 08:06 IST — [Fixed] Bundle PDF Worker, Fix `ejataka.pages.dev` CORS Origin & Snapshot All Keys on Restore Rollback
 - **Files:** `apps/web/public/_headers`, `apps/web/src/components/reader/PdfViewerModal.jsx`, `apps/web/functions/api/fetch-profile.js`, `functions/api/fetch-profile.js`, `apps/web/src/lib/indexedDbStore.ts`, `apps/web/src/lib/masterBackup.ts`
 - **Change:** Added `worker-src 'self' blob:` to CSP and switched `PdfViewerModal.jsx` from external CDN worker to bundled local worker; updated `fetch-profile.js` CORS regex from `e-jataka.pages.dev` to `ejataka.pages.dev`; updated `masterBackup.ts` restore rollback to snapshot all `localStorage` keys and properly clean/restore IndexedDB mirror keys via `removeMirroredStorage`.
