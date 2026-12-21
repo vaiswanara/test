@@ -6,6 +6,10 @@
 
 ## 2026-12-21
 
+### 09:53 IST — [Fixed] Compute Nakshatra & Yoga End Times with Selected Ayanamsha in `panchangam.ts`
+- **Files:** `apps/web/src/engine/panchangam.ts`, `apps/web/tests/ayanamshaModes.test.ts`
+- **Change:** Updated `computePanchang()` alignment for modes `2/7/8` to also recompute `nakshatra.end` and `yoga.end` via `engine.nakshatra_end_time` and `engine.yoga_end_time`, and added assertions in `ayanamshaModes.test.ts` verifying Yukteshwar end times differ from Lahiri.
+
 ### 09:46 IST — [Fixed] Support All 8 Ayanamsha Modes Across Engine & Muhurta Modules
 - **Files:** `engine/src/vedic/panchang.rs`, `engine/src/vedic/graha_yuddha.rs`, `apps/web/src/engine/panchangam.ts`, `apps/web/src/lib/doshas.ts`, `apps/web/src/components/MuhurthaView.tsx`, `apps/web/src/lib/muhurthaFinder.ts`, `apps/web/src/lib/muhurthaScan.ts`, `apps/web/src/lib/sunriseLagna.ts`, `apps/web/src/lib/sunriseMuhurtha.ts`, `apps/web/src/lib/sunriseTimeExclusions.ts`, `apps/web/src/lib/birthSearchConditions.ts`, `apps/web/src/lib/birthTimeSearch.ts`, `apps/web/src/components/SunriseChartPreview.tsx`, `apps/web/tests/ayanamshaModes.test.ts`
 - **Change:** Updated `panchang.rs` and `graha_yuddha.rs` to use `AyanamshaMode::from_i32(ayan_mode)` for all 8 modes (`0, 1, 2, 3, 5, 7, 8, 27`), added a prebuilt-WASM alignment guard in `panchangam.ts` so modes `2/7/8` match consistently in `computePanchang` before WASM rebuild, replaced hardcoded `AYANAMSHA_MODE = 1` in Muhurta modules with `readAppSettings().ayanamsha`, and added unit tests verifying Yukteshwar (`7`) consistency and unchanged Lahiri (`1`) results.

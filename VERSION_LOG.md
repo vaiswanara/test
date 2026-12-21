@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 09:53 IST — SAVE (`commit`): `Compute Nakshatra and Yoga end times with selected Ayanamsha in panchangam.ts`
+- **బ్రాంచ్ / ఐడీ:** `fix/ayanamsa-modes`
+- **ఏం జరిగింది & ఎందుకు:** `panchangam.ts` alignment లో Nakshatra మరియు Yoga పేర్లతో పాటు `engine.nakshatra_end_time` మరియు `engine.yoga_end_time` ద్వారా ఆయా Ayanamsa లకు తగిన end times కూడా లెక్కించేలా చేసి, Yukteshwar end times Lahiri కంటే వేరుగా ఉన్నాయని test తో నిర్ధారించి సేవ్ చేశాము.
+
 ### 09:46 IST — SAVE (`commit`): `Support all 8 Ayanamsha modes in panchang/graha_yuddha and Muhurta modules`
 - **బ్రాంచ్ / ఐడీ:** `fix/ayanamsa-modes`
 - **ఏం జరిగింది & ఎందుకు:** `panchang.rs`, `graha_yuddha.rs` లలో `AyanamshaMode::from_i32` వాడి 8 modes (`0, 1, 2, 3, 5, 7, 8, 27`) సపోర్ట్ చేర్చాము, `panchangam.ts` లో prebuilt WASM కోసం alignment రక్షణ పెట్టాము, Muhurta modules లో `settings.ayanamsha` వాడేలా మార్చాము, మరియు Yukteshwar/Lahiri పరీక్షలు రాశాము.

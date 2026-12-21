@@ -168,13 +168,23 @@ export function computePanchang(
         ayanamshaValue = expectedAyan;
         const nakInfo = engine.calculate_nakshatra(sunriseJd, ayanamsha);
         try {
-          nakshatra = { index: nakInfo.index, name: nakInfo.name, end: nakshatra.end };
+          const nakEndJd = engine.nakshatra_end_time(sunriseJd, ayanamsha);
+          nakshatra = {
+            index: nakInfo.index,
+            name: nakInfo.name,
+            end: finiteOrUndefined((nakEndJd - 2440587.5) * 86_400_000),
+          };
         } finally {
           nakInfo.free();
         }
         const yogaInfo = engine.calculate_yoga(sunriseJd, ayanamsha);
         try {
-          yoga = { index: yogaInfo.index, name: yogaInfo.name, end: yoga.end };
+          const yogaEndJd = engine.yoga_end_time(sunriseJd, ayanamsha);
+          yoga = {
+            index: yogaInfo.index,
+            name: yogaInfo.name,
+            end: finiteOrUndefined((yogaEndJd - 2440587.5) * 86_400_000),
+          };
         } finally {
           yogaInfo.free();
         }

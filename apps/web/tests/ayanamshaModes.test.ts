@@ -38,6 +38,16 @@ test("Yukteshwar (7) Daily Panchanga Yoga & planetary positions use Yukteshwar c
     directYoga.free();
   }
 
+  // Nakshatra & Yoga end times must use Yukteshwar (not Lahiri)
+  const expectedNakEndMs = (engine.nakshatra_end_time(sunriseJd, 7) - 2440587.5) * 86_400_000;
+  const expectedYogaEndMs = (engine.yoga_end_time(sunriseJd, 7) - 2440587.5) * 86_400_000;
+  assert.ok(yukteshwar.panchang.nakshatra.end !== undefined);
+  assert.ok(yukteshwar.panchang.yoga.end !== undefined);
+  assert.ok(Math.abs(yukteshwar.panchang.nakshatra.end - expectedNakEndMs) < 1);
+  assert.ok(Math.abs(yukteshwar.panchang.yoga.end - expectedYogaEndMs) < 1);
+  assert.ok(Math.abs(yukteshwar.panchang.nakshatra.end - (lahiri.panchang.nakshatra.end ?? 0)) > 60_000);
+  assert.ok(Math.abs(yukteshwar.panchang.yoga.end - (lahiri.panchang.yoga.end ?? 0)) > 60_000);
+
   const yukSun = yukteshwar.panchang.planets.find((p) => p.name === "Sun")!;
   const directSun = computePlanets(sunriseJd, 7).find((p) => p.name === "Sun")!;
   assert.ok(Math.abs(yukSun.longitude - directSun.longitude) < 1e-6);
