@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 11:49 IST — SAVE (`commit`): `Prevent iOS Safari text-size inflation and overlap in print preview`
+- **బ్రాంచ్ / ఐడీ:** `fix/ios-print-preview`
+- **ఏం జరిగింది & ఎందుకు:** iOS Safari లో Print Preview లోపల Panchanga, Dasha/Ashtakavarga శీర్షికలు, Footer text ను బ్రౌజర్ ఆటోమేటిక్‌గా పెద్దవి చేసి ఒకదానిపై ఒకటి పడేలా చేస్తోంది; `.print-page` పై `-webkit-text-size-adjust: 100%` మరియు Panchanga box పై `height: auto`, `line-height: 1.5` చేర్చి సేవ్ చేశాము.
+
 ### 10:46 IST — COMBINE (`merge`): `fix/print-crop` ను `main` లోకి కలపడం & GitHub Push
 - **బ్రాంచ్ / ఐడీ:** `main` (`c464301`, `fix/print-crop` నుండి మెర్జ్)
 - **ఏం జరిగింది & ఎందుకు:** Native A4 Print (`@media print`) లో ఎడమ/కుడి అంచులు crop అయ్యే సమస్యను సరిచేసి, యజమాని ఆమోదించిన తర్వాత `main` లోకి Merge చేసి GitHub (`origin`) కు Push చేశాము.

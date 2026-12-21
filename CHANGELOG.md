@@ -6,6 +6,10 @@
 
 ## 2026-12-21
 
+### 11:49 IST — [Fixed] Prevent iOS Safari Text-Size Inflation & Overlap in Print Preview
+- **Files:** `apps/web/src/styles/printReport.css`
+- **Change:** Added `-webkit-text-size-adjust: 100%; text-size-adjust: 100%;` on `.print-page` and its descendants, and set explicit `height: auto; overflow: visible; line-height: 1.5;` on `.print-panchanga-box` / `.print-panchanga-box-body` so iOS Safari no longer inflates and overlaps multi-line Panchanga, Dasha, Ashtakavarga, and footer text in mobile print preview.
+
 ### 10:42 IST — [Fixed] Prevent Left/Right Edge Cropping in Native A4 Print (`@media print`)
 - **Files:** `apps/web/src/styles/printReport.css`
 - **Change:** Reset `.print-preview-viewport` (`display: block`, `padding: 0`, `overflow: visible`) and `.print-doc-container` / `.print-page` (`min-width: 0`, `max-width: 100%`) inside `@media print` so the `210mm` preview minimum width no longer overflows the `190mm` printable A4 area (`@page` `10mm` left/right margins).

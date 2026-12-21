@@ -242,6 +242,12 @@
   zoom: var(--print-preview-scale, 1);
 }
 
+.print-page,
+.print-page * {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 .print-page {
   background: #ffffff;
   color: #000000;
@@ -406,12 +412,15 @@
 
 .print-panchanga-box {
   margin-bottom: 0;
+  height: auto;
+  overflow: visible;
 }
 
 .print-panchanga-box-title {
   text-align: center;
   font-weight: 800;
   font-size: 12px;
+  line-height: 1.35;
   color: #000000;
   padding-bottom: 3px;
   margin-bottom: 4px;
@@ -421,8 +430,10 @@
 .print-panchanga-box-body {
   text-align: center;
   font-size: 11.5px;
-  line-height: 1.45;
+  line-height: 1.5;
   color: #111111;
+  height: auto;
+  overflow: visible;
 }
 
 .print-charts-section-title {
@@ -1060,7 +1071,13 @@
     zoom: var(--print-preview-scale, 1);
   }
 
-  .print-page {
+  .print-page,
+.print-page * {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.print-page {
     /* Maintain genuine A4 proportions for preview with horizontal panning */
     width: 210mm;
     min-width: 210mm;
@@ -1108,7 +1125,13 @@
   zoom: 1 !important;
 }
 
-#pdf-export-sandbox .print-page {
+#pdf-export-sandbox .print-page,
+.print-page * {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.print-page {
   width: 794px !important;
   min-width: 794px !important;
   max-width: 794px !important;
@@ -1208,7 +1231,13 @@
     zoom: 1 !important;
   }
 
-  .print-page {
+  .print-page,
+.print-page * {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.print-page {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
