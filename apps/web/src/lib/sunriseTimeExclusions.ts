@@ -1,6 +1,6 @@
 import { computePlanets, type PanchangSnapshot } from "../engine/panchangam";
 import {
-  AYANAMSHA_MODE, MUHURTHA_NAMES, calculateDurmuhurthaWindows, calculateVarjyamWindows, findSankrantiWindow,
+  getActiveAyanamshaMode, MUHURTHA_NAMES, calculateDurmuhurthaWindows, calculateVarjyamWindows, findSankrantiWindow,
 } from "./doshas";
 import { COMMON_TIME_CONDITIONS, type FinderConditions } from "./sunriseFinderConditions";
 
@@ -40,7 +40,7 @@ export function getDaytimeExclusions(date: string, panchanga: PanchangSnapshot, 
     // Reuse the sunrise positions and check both halves of the daylight period for transitions.
     for (const time of [sunrise, (sunrise + sunset) / 2, sunset]) {
       const jd = time / 86_400_000 + 2440587.5;
-      const planets = time === sunrise ? panchanga.planets : computePlanets(jd, AYANAMSHA_MODE);
+      const planets = time === sunrise ? panchanga.planets : computePlanets(jd, getActiveAyanamshaMode());
       const moon = planets.find(({ name }) => name === "Moon");
       if (checks.varjyam && moon) {
         const nakshatra = Math.floor(moon.longitude / (360 / 27));

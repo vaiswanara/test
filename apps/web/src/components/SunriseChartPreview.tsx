@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { City } from "../engine/cities";
-import { AYANAMSHA_MODE, isPapaKartari, isShubhaKartari } from "../lib/doshas";
+import { getActiveAyanamshaMode, isPapaKartari, isShubhaKartari } from "../lib/doshas";
 import { computeDivisionalChart, computeTransitChart, formatDegreeMinutes } from "../lib/jataka";
 import { formatPlanetName, formatPlanetShortName, formatRashiName } from "../lib/settings";
 import { getHouseLord } from "../lib/sunriseBhavaRules";
@@ -21,7 +21,7 @@ export default function SunriseChartPreview({ place, initialTime }: { place: Cit
   const chart = useMemo(() => {
     try {
       return computeTransitChart({
-        date: new Date(time), latitude: place.latitude, longitude: place.longitude, ayanamsha: AYANAMSHA_MODE,
+        date: new Date(time), latitude: place.latitude, longitude: place.longitude, ayanamsha: getActiveAyanamshaMode(),
       });
     } catch {
       return null;

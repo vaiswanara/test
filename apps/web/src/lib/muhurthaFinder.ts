@@ -1,6 +1,6 @@
 import { type City } from "../engine/cities";
 import { computePanchang, computePlanets, type PanchangSnapshot, type PlanetRow } from "../engine/panchangam";
-import { AYANAMSHA_MODE, evaluatePanchangaShuddhi } from "./doshas";
+import { getActiveAyanamshaMode, evaluatePanchangaShuddhi } from "./doshas";
 import { localToUtc, normalizeIsoDate, rashiIndex } from "./format";
 import { type AppSettings } from "./settings";
 
@@ -83,7 +83,7 @@ export function calculateLunarMasa(panchang: PanchangSnapshot): { name: string; 
   const previousNewMoon = findNewMoonJd(sunriseJd, phase, true);
   const nextNewMoon = findNewMoonJd(sunriseJd, phase, false);
   const solarSignAt = (jd: number) => {
-    const sunPosition = computePlanets(jd, AYANAMSHA_MODE).find((planet) => planet.name === "Sun");
+    const sunPosition = computePlanets(jd, getActiveAyanamshaMode()).find((planet) => planet.name === "Sun");
     if (!sunPosition) throw new Error("Sun position unavailable.");
     return Math.floor((((sunPosition.longitude % 360) + 360) % 360) / 30);
   };
@@ -102,7 +102,7 @@ function findNewMoonJd(anchorJd: number, anchorPhase: number, previous: boolean)
   const samples = Array.from({ length: 17 }, (_, index) => {
     const offset = estimatedOffset - 2 + index * 0.25;
     const jd = anchorJd + offset;
-    const planets = offset === 0 ? null : computePlanets(jd, AYANAMSHA_MODE);
+    const planets = offset === 0 ? null : computePlanets(jd, getActiveAyanamshaMode());
     const rawPhase = planets
       ? ((planets.find((planet) => planet.name === "Moon")!.longitude - planets.find((planet) => planet.name === "Sun")!.longitude) % 360 + 360) % 360
       : anchorPhase;
@@ -119,7 +119,7 @@ function findNewMoonJd(anchorJd: number, anchorPhase: number, previous: boolean)
   let high = samples[bracket + 1].jd;
   for (let iteration = 0; iteration < 26; iteration++) {
     const middle = (low + high) / 2;
-    const planets = computePlanets(middle, AYANAMSHA_MODE);
+    const planets = computePlanets(middle, getActiveAyanamshaMode());
     const moonLongitude = planets.find((planet) => planet.name === "Moon")!.longitude;
     const sunLongitude = planets.find((planet) => planet.name === "Sun")!.longitude;
     const rawPhase = ((moonLongitude - sunLongitude) % 360 + 360) % 360;
@@ -152,7 +152,7 @@ export function scanPanchangaDates(from: string, to: string, city: City, event: 
     for (const day = new Date(start); day <= end; day.setUTCDate(day.getUTCDate() + 1)) {
       const date = day.toISOString().slice(0, 10);
       const panchang = computePanchang(day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate(),
-        city.latitude, city.longitude, city.altitude, AYANAMSHA_MODE);
+        city.latitude, city.longitude, city.altitude, getActiveAyanamshaMode());
       const masa = calculateLunarMasa(panchang).name;
       const shuddhi = evaluatePanchangaShuddhi(panchang, masa, day.getUTCDay(), settings);
       if (!shuddhi.isAllGood) continue;
@@ -160,7 +160,7 @@ export function scanPanchangaDates(from: string, to: string, city: City, event: 
       const cutoff = localToUtc(date, "13:00", city.timeZone).epochMs;
       const morningEnd = Math.max(panchang.sunrise + 60 * 60_000, cutoff);
       const midpointJd = (panchang.sunrise + morningEnd) / 2 / 86_400_000 + 2440587.5;
-      const eventChecks = checkMuhurthaEvent(computePlanets(midpointJd, AYANAMSHA_MODE), EVENT_RULES[event]);
+      const eventChecks = checkMuhurthaEvent(computePlanets(midpointJd, getActiveAyanamshaMode()), EVENT_RULES[event]);
       if (!eventChecks.eventSolarSignOk || !eventChecks.eventCombustionOk) continue;
       passingDates.push({ date, panchang, masa });
     }

@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import { AYANAMSHAS } from "../engine/ayanamsha";
 import { cityByKey, getAllCities } from "../engine/cities";
 import {
   computeBirthPanchanga,
@@ -52,7 +53,9 @@ export default function DailyPanchangaPage({
 }: DailyPanchangaPageProps) {
   // Read application settings (default city and ayanamsha from Settings > General)
   const settings = readAppSettings();
-  const ayanamsha: AyanamshaMode = (settings.ayanamsha as AyanamshaMode) || 1;
+  const ayanamsha: AyanamshaMode = (settings.ayanamsha as AyanamshaMode) ?? 1;
+  const ayanamshaLabel =
+    AYANAMSHAS.find((a) => a.value === ayanamsha)?.label ?? "Lahiri (Chitrapaksha)";
   const allCities = useMemo(() => getAllCities(), []);
   const [selectedCityKey, setSelectedCityKey] = useState<string>(() => settings.defaultCityKey);
   const city = useMemo(() => cityByKey(selectedCityKey), [selectedCityKey]);
@@ -416,6 +419,16 @@ export default function DailyPanchangaPage({
                     <h2 className="section-title-text panchanga-title">
                       Panchanga Details
                     </h2>
+                    <span
+                      style={{
+                        fontSize: "0.8rem",
+                        fontWeight: 400,
+                        color: "var(--text-muted, #64748b)",
+                        marginLeft: "0.5rem",
+                      }}
+                    >
+                      {city.name} · {ayanamshaLabel}
+                    </span>
                   </div>
                   <button
                     type="button"

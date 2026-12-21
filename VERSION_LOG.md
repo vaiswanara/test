@@ -14,6 +14,18 @@
 
 ## 2026-12-21
 
+### 09:58 IST — SAVE (`commit`): `Display Location and Ayanamsha in Panchanga Details header`
+- **బ్రాంచ్ / ఐడీ:** `fix/ayanamsa-modes`
+- **ఏం జరిగింది & ఎందుకు:** Daily Panchanga లోని `Panchanga Details` శీర్షిక పక్కన చిన్న సాధారణ అక్షరాలతో ప్రస్తుత City మరియు Ayanamsha పేరు (`city.name · ayanamshaLabel`) కనిపించేలా చేసి సేవ్ చేశాము.
+
+### 09:53 IST — SAVE (`commit`): `Compute Nakshatra and Yoga end times with selected Ayanamsha in panchangam.ts`
+- **బ్రాంచ్ / ఐడీ:** `fix/ayanamsa-modes`
+- **ఏం జరిగింది & ఎందుకు:** `panchangam.ts` alignment లో Nakshatra మరియు Yoga పేర్లతో పాటు `engine.nakshatra_end_time` మరియు `engine.yoga_end_time` ద్వారా ఆయా Ayanamsa లకు తగిన end times కూడా లెక్కించేలా చేసి, Yukteshwar end times Lahiri కంటే వేరుగా ఉన్నాయని test తో నిర్ధారించి సేవ్ చేశాము.
+
+### 09:46 IST — SAVE (`commit`): `Support all 8 Ayanamsha modes in panchang/graha_yuddha and Muhurta modules`
+- **బ్రాంచ్ / ఐడీ:** `fix/ayanamsa-modes`
+- **ఏం జరిగింది & ఎందుకు:** `panchang.rs`, `graha_yuddha.rs` లలో `AyanamshaMode::from_i32` వాడి 8 modes (`0, 1, 2, 3, 5, 7, 8, 27`) సపోర్ట్ చేర్చాము, `panchangam.ts` లో prebuilt WASM కోసం alignment రక్షణ పెట్టాము, Muhurta modules లో `settings.ayanamsha` వాడేలా మార్చాము, మరియు Yukteshwar/Lahiri పరీక్షలు రాశాము.
+
 ### 09:40 IST — COMBINE (`merge`): `fix/local-sunrise-selection` ను `main` లోకి కలపడం & GitHub Push
 - **బ్రాంచ్ / ఐడీ:** `main` (`ecb7495`, `fix/local-sunrise-selection` నుండి మెర్జ్)
 - **ఏం జరిగింది & ఎందుకు:** స్థానిక తేదీ ఆధారిత Sunrise/Sunset, Vaara, Hora, మరియు Daily Muhurats ఎంపిక సరిదిద్దులను యజమాని పరీక్షించి ఆమోదించిన తర్వాత `main` లోకి Merge చేసి GitHub (`origin`) కు Push చేశాము.

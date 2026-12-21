@@ -1,7 +1,7 @@
 import type { City } from "../engine/cities";
 import { computeHouses, computePlanets, type PanchangSnapshot } from "../engine/panchangam";
 import { calculatePersonBala, type BalaPerson, type PersonBalaResult } from "./bala";
-import { AYANAMSHA_MODE, calculateMuhurthaDoshas, calculateVarjyamWindows,
+import { getActiveAyanamshaMode, calculateMuhurthaDoshas, calculateVarjyamWindows,
   evaluatePanchangaShuddhi, findSankrantiWindow, type ActiveDosha } from "./doshas";
 import type { EclipseEvent } from "./eclipseCatalog";
 import { localToUtc, rashiIndex, RASHIS } from "./format";
@@ -72,7 +72,7 @@ export function scanMuhurtha(
     const [year, month, day] = isoDate.split("-").map(Number);
 
     // 1. Panchanga at Sunrise
-    const panchang = computeLocalPanchang(isoDate, city, AYANAMSHA_MODE);
+    const panchang = computeLocalPanchang(isoDate, city, getActiveAyanamshaMode());
     const masaObj = calculateLunarMasa(panchang);
     const masaName = masaObj.name;
 
@@ -104,7 +104,7 @@ export function scanMuhurtha(
 
     for (let t = windowStartMs; t <= windowEndMs; t += stepMs) {
       const jd = t / 86_400_000 + 2440587.5;
-      const asc = computeHouses(jd, city.latitude, city.longitude, "P", AYANAMSHA_MODE).ascendant;
+      const asc = computeHouses(jd, city.latitude, city.longitude, "P", getActiveAyanamshaMode()).ascendant;
       const sign = rashiIndex(asc);
       if (prevSign === -1) {
         prevSign = sign;
@@ -125,8 +125,8 @@ export function scanMuhurtha(
     for (const seg of rawSegments) {
       const midMs = (seg.startMs + seg.endMs) / 2;
       const midJd = midMs / 86_400_000 + 2440587.5;
-      const midPlanets = computePlanets(midJd, AYANAMSHA_MODE);
-      const midHouses = computeHouses(midJd, city.latitude, city.longitude, "P", AYANAMSHA_MODE);
+      const midPlanets = computePlanets(midJd, getActiveAyanamshaMode());
+      const midHouses = computeHouses(midJd, city.latitude, city.longitude, "P", getActiveAyanamshaMode());
       const midAsc = midHouses.ascendant;
       const lagnaSign = rashiIndex(midAsc);
 
@@ -176,7 +176,7 @@ export function scanMuhurtha(
     const shuddhaLagnas = lagnasInWindow.filter((l) => l.isShuddha);
 
     // Combustion & Solar sign checks
-    const midDayPlanets = computePlanets((windowStartMs + windowEndMs) / 2 / 86_400_000 + 2440587.5, AYANAMSHA_MODE);
+    const midDayPlanets = computePlanets((windowStartMs + windowEndMs) / 2 / 86_400_000 + 2440587.5, getActiveAyanamshaMode());
     const { combustion, eventSolarSignOk, eventCombustionOk } = checkMuhurthaEvent(midDayPlanets, rule);
 
     // Person Bala: Evaluate 1st Person, and only evaluate 2nd Person if enableSecondPerson is checked!
