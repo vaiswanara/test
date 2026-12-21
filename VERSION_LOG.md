@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 09:58 IST — SAVE (`commit`): `Display Location and Ayanamsha in Panchanga Details header`
+- **బ్రాంచ్ / ఐడీ:** `fix/ayanamsa-modes`
+- **ఏం జరిగింది & ఎందుకు:** Daily Panchanga లోని `Panchanga Details` శీర్షిక పక్కన చిన్న సాధారణ అక్షరాలతో ప్రస్తుత City మరియు Ayanamsha పేరు (`city.name · ayanamshaLabel`) కనిపించేలా చేసి సేవ్ చేశాము.
+
 ### 09:53 IST — SAVE (`commit`): `Compute Nakshatra and Yoga end times with selected Ayanamsha in panchangam.ts`
 - **బ్రాంచ్ / ఐడీ:** `fix/ayanamsa-modes`
 - **ఏం జరిగింది & ఎందుకు:** `panchangam.ts` alignment లో Nakshatra మరియు Yoga పేర్లతో పాటు `engine.nakshatra_end_time` మరియు `engine.yoga_end_time` ద్వారా ఆయా Ayanamsa లకు తగిన end times కూడా లెక్కించేలా చేసి, Yukteshwar end times Lahiri కంటే వేరుగా ఉన్నాయని test తో నిర్ధారించి సేవ్ చేశాము.

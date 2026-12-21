@@ -6,6 +6,10 @@
 
 ## 2026-12-21
 
+### 09:58 IST — [Added] Display Location & Ayanamsha in Panchanga Details Header
+- **Files:** `apps/web/src/components/DailyPanchangaPage.tsx`
+- **Change:** Added a small normal-text `city.name · ayanamshaLabel` indicator in the `Panchanga Details` header and used nullish coalescing (`?? 1`) for `settings.ayanamsha` so `0` (Fagan-Bradley) is preserved.
+
 ### 09:53 IST — [Fixed] Compute Nakshatra & Yoga End Times with Selected Ayanamsha in `panchangam.ts`
 - **Files:** `apps/web/src/engine/panchangam.ts`, `apps/web/tests/ayanamshaModes.test.ts`
 - **Change:** Updated `computePanchang()` alignment for modes `2/7/8` to also recompute `nakshatra.end` and `yoga.end` via `engine.nakshatra_end_time` and `engine.yoga_end_time`, and added assertions in `ayanamshaModes.test.ts` verifying Yukteshwar end times differ from Lahiri.
