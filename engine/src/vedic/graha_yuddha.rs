@@ -29,13 +29,7 @@ pub struct WarDetails {
 /// are within 1 degree of each other.
 #[wasm_bindgen]
 pub fn check_graha_yuddha(jd: f64, ayan_mode: i32) -> JsValue {
-    let mode = match ayan_mode {
-        1 => AyanamshaMode::Lahiri,
-        3 => AyanamshaMode::Raman,
-        5 => AyanamshaMode::Krishnamurti,
-        27 => AyanamshaMode::TrueCitra,
-        _ => AyanamshaMode::Lahiri,
-    };
+    let mode = AyanamshaMode::from_i32(ayan_mode);
     
     let ayanamsha_val = ayanamsha::get_ayanamsha(mode, jd);
     

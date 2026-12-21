@@ -2,7 +2,7 @@ import type { City } from "../engine/cities";
 import { computeHouses, computePlanets, type PlanetRow } from "../engine/panchangam";
 import { emptyBalaPerson } from "./bala";
 import { toJulianDay } from "./calendarToolMath";
-import { AYANAMSHA_MODE, calculateMuhurthaDoshas, calculatePanchaka } from "./doshas";
+import { getActiveAyanamshaMode, calculateMuhurthaDoshas, calculatePanchaka } from "./doshas";
 import type { EclipseEvent } from "./eclipseCatalog";
 import { birthUtcOffsetHours, rashiIndex } from "./format";
 import { DEFAULT_SETTINGS, type MuhurthaConditionKey } from "./settings";
@@ -90,8 +90,8 @@ export function previewBirthRule(rule: FinderCustomRule, date: string, time: str
     ? evaluateSunriseDate(civilDate, city, emptyBalaPerson(), resolveBirthConditions(), false).values : {};
   if (!customRuleNeedsTime(rule)) return evaluateCustomRule(rule, values);
   const jd = toJulianDay(birthLocalTime(date, time, city));
-  const { ascendant } = computeHouses(jd, city.latitude, city.longitude, "W", AYANAMSHA_MODE);
-  return evaluateCustomRule(rule, values, createBhavaEvaluator(computePlanets(jd, AYANAMSHA_MODE), rashiIndex(ascendant)));
+  const { ascendant } = computeHouses(jd, city.latitude, city.longitude, "W", getActiveAyanamshaMode());
+  return evaluateCustomRule(rule, values, createBhavaEvaluator(computePlanets(jd, getActiveAyanamshaMode()), rashiIndex(ascendant)));
 }
 
 export function prepareBirthChecks(conditions: FinderConditions, event: BirthDeathEvent) {

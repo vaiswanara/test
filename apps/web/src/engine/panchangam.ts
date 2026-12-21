@@ -143,35 +143,73 @@ export function computePanchang(
       m.abhijit_muhurta,
     ].map((x) => ({ name: x.name, start: x.start, end: x.end }));
 
+    let ascendant = panchang.ascendant;
+    let mc = panchang.mc;
+    let ayanamshaValue = panchang.ayanamsha_value;
+    let nakshatra = {
+      index: panchang.nakshatra_index,
+      name: panchang.nakshatra_name,
+      end: finiteOrUndefined(panchang.nakshatra_end_time),
+    };
+    let yoga = {
+      index: panchang.yoga_index,
+      name: panchang.yoga_name,
+      end: finiteOrUndefined(panchang.yoga_end_time),
+    };
+    let planets = toPlanetRows(panchang.planets);
+
+    // Prebuilt WASM fallback guard: calculate_daily_panchang previously only matched
+    // 0/1/3/5/27; if 2/7/8 falls back to Lahiri in WASM, align using the engine
+    // primitives that already support AyanamshaMode::from_i32.
+    if (ayanamsha === 2 || ayanamsha === 7 || ayanamsha === 8) {
+      const sunriseJd = panchang.sunrise / 86_400_000 + 2440587.5;
+      const expectedAyan = engine.get_ayanamsha(ayanamsha as unknown as engine.AyanamshaMode, sunriseJd);
+      if (Math.abs(expectedAyan - ayanamshaValue) > 1e-4) {
+        ayanamshaValue = expectedAyan;
+        const nakInfo = engine.calculate_nakshatra(sunriseJd, ayanamsha);
+        try {
+          nakshatra = { index: nakInfo.index, name: nakInfo.name, end: nakshatra.end };
+        } finally {
+          nakInfo.free();
+        }
+        const yogaInfo = engine.calculate_yoga(sunriseJd, ayanamsha);
+        try {
+          yoga = { index: yogaInfo.index, name: yogaInfo.name, end: yoga.end };
+        } finally {
+          yogaInfo.free();
+        }
+        const houseInfo = engine.calculate_houses(sunriseJd, latitude, longitude, "P", ayanamsha);
+        try {
+          ascendant = houseInfo.ascendant;
+          mc = houseInfo.mc;
+        } finally {
+          houseInfo.free();
+        }
+        planets = toPlanetRows(engine.calculate_planets(sunriseJd, ayanamsha));
+      }
+    }
+
     return {
       sunrise: panchang.sunrise,
       sunset: panchang.sunset,
       vara: panchang.vara_name,
-      ascendant: panchang.ascendant,
-      mc: panchang.mc,
-      ayanamsha: panchang.ayanamsha_value,
+      ascendant,
+      mc,
+      ayanamsha: ayanamshaValue,
       tithi: {
         index: panchang.tithi_index,
         name: panchang.tithi_name,
         end: finiteOrUndefined(panchang.tithi_end_time),
       },
-      nakshatra: {
-        index: panchang.nakshatra_index,
-        name: panchang.nakshatra_name,
-        end: finiteOrUndefined(panchang.nakshatra_end_time),
-      },
-      yoga: {
-        index: panchang.yoga_index,
-        name: panchang.yoga_name,
-        end: finiteOrUndefined(panchang.yoga_end_time),
-      },
+      nakshatra,
+      yoga,
       karana: {
         index: panchang.karana_index,
         name: panchang.karana_name,
         end: finiteOrUndefined(panchang.karana_end_time),
       },
       muhurats,
-      planets: toPlanetRows(panchang.planets),
+      planets,
     };
   } finally {
     panchang.free();

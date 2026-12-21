@@ -26,7 +26,9 @@ import {
   rashiIndex,
 } from "../lib/format";
 
-const AYANAMSHA_MODE: AyanamshaMode = 1;
+function activeMuhurthaAyanamsha(): AyanamshaMode {
+  return readAppSettings().ayanamsha ?? 1;
+}
 const PANCHANGA_TABLES_STORAGE_KEY = "ejataka-panchanga-tables";
 const GLOBAL_NOTES_STORAGE_KEY = "ejataka-global-notes";
 const NOTE_CATEGORIES = ["All", "Marriage", "Upanayana", "Gruhapravesha", "Others"] as const;
@@ -173,7 +175,7 @@ function calculateVarjyamWindows(jd: number, epochMs: number, moonLongitude: num
   const nakshatraIndex = Math.floor((((moonLongitude % 360) + 360) % 360) / nakshatraSize);
   const startOffsetGhatis = nakshatraIndex === 18 ? [20, 56] : [VARJYAM_GHATIS[nakshatraIndex]];
   const moonAtOffset = (offsetMinutes: number) => {
-    const rows = computePlanets(jd + offsetMinutes / 1440, AYANAMSHA_MODE);
+    const rows = computePlanets(jd + offsetMinutes / 1440, activeMuhurthaAyanamsha());
     const longitude = rows.find((planet) => planet.name === "Moon")?.longitude ?? moonLongitude;
     const estimated = moonLongitude + (offsetMinutes / 60) * 0.55;
     return longitude + 360 * Math.round((estimated - longitude) / 360);
@@ -220,7 +222,7 @@ function findSankrantiWindow(jd: number, selectedMs: number, sunLongitude: numbe
     if (direction > 0 && target <= sunLongitude) target += 360;
     if (Math.abs(target - sunLongitude) > 0.4) continue;
     const sunAtOffset = (minutes: number) => {
-      const longitude = computePlanets(jd + minutes / 1440, AYANAMSHA_MODE).find((planet) => planet.name === "Sun")?.longitude ?? sunLongitude;
+      const longitude = computePlanets(jd + minutes / 1440, activeMuhurthaAyanamsha()).find((planet) => planet.name === "Sun")?.longitude ?? sunLongitude;
       const expected = sunLongitude + (minutes / 60) * 0.0417;
       return longitude + 360 * Math.round((expected - longitude) / 360);
     };
@@ -560,6 +562,7 @@ export default function MuhurthaView({
     const [y, m, d] = dateStr.split("-").map(Number);
     if (!y || !m || !d) return { error: "Please select a valid date." };
     try {
+      const ayanMode = activeMuhurthaAyanamsha();
       const panchang = computePanchang(
         y,
         m,
@@ -567,12 +570,12 @@ export default function MuhurthaView({
         city.latitude,
         city.longitude,
         city.altitude,
-        AYANAMSHA_MODE,
+        ayanMode,
       );
       const { hourUt, epochMs } = localToUtc(dateStr, timeStr, city.timeZone);
       const jd = julianDay(y, m, d, hourUt);
-      const planets = computePlanets(jd, AYANAMSHA_MODE);
-      const houses = computeHouses(jd, city.latitude, city.longitude, "P", AYANAMSHA_MODE);
+      const planets = computePlanets(jd, ayanMode);
+      const houses = computeHouses(jd, city.latitude, city.longitude, "P", ayanMode);
 
       return {
         panchang,
@@ -1047,7 +1050,8 @@ function getCurrentMuhurtha(
   if (selectedMs < panchang.sunrise) {
     const previousDate = offsetIsoDate(dateStr, -1);
     const [year, month, day] = previousDate.split("-").map(Number);
-    const previous = computePanchang(year, month, day, city.latitude, city.longitude, city.altitude, AYANAMSHA_MODE);
+    const ayanMode = activeMuhurthaAyanamsha();
+    const previous = computePanchang(year, month, day, city.latitude, city.longitude, city.altitude, ayanMode);
     start = previous.sunset;
     end = panchang.sunrise;
     firstIndex = 15;
@@ -1055,7 +1059,8 @@ function getCurrentMuhurtha(
   } else if (selectedMs >= panchang.sunset) {
     const nextDate = offsetIsoDate(dateStr, 1);
     const [year, month, day] = nextDate.split("-").map(Number);
-    const next = computePanchang(year, month, day, city.latitude, city.longitude, city.altitude, AYANAMSHA_MODE);
+    const ayanMode = activeMuhurthaAyanamsha();
+    const next = computePanchang(year, month, day, city.latitude, city.longitude, city.altitude, ayanMode);
     start = panchang.sunset;
     end = next.sunrise;
     firstIndex = 15;
@@ -1155,7 +1160,7 @@ function findAscendantSignSpan(
   const raw = offsets.map((offset) =>
     offset === 0
       ? ascendant
-      : computeHouses(jd + offset / 1440, latitude, longitude, "P", AYANAMSHA_MODE).ascendant,
+      : computeHouses(jd + offset / 1440, latitude, longitude, "P", activeMuhurthaAyanamsha()).ascendant,
   );
   const signedDelta = (delta: number) => ((delta + 540) % 360) - 180;
   const unwrapped = new Array<number>(raw.length);
@@ -1192,7 +1197,7 @@ function findAscendantSignSpan(
         latitude,
         longitude,
         "P",
-        AYANAMSHA_MODE,
+        activeMuhurthaAyanamsha(),
       ).ascendant;
       const lifted = value + 360 * Math.round((expected - value) / 360);
       if (lifted < target) {

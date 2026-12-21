@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 09:46 IST — SAVE (`commit`): `Support all 8 Ayanamsha modes in panchang/graha_yuddha and Muhurta modules`
+- **బ్రాంచ్ / ఐడీ:** `fix/ayanamsa-modes`
+- **ఏం జరిగింది & ఎందుకు:** `panchang.rs`, `graha_yuddha.rs` లలో `AyanamshaMode::from_i32` వాడి 8 modes (`0, 1, 2, 3, 5, 7, 8, 27`) సపోర్ట్ చేర్చాము, `panchangam.ts` లో prebuilt WASM కోసం alignment రక్షణ పెట్టాము, Muhurta modules లో `settings.ayanamsha` వాడేలా మార్చాము, మరియు Yukteshwar/Lahiri పరీక్షలు రాశాము.
+
 ### 09:40 IST — COMBINE (`merge`): `fix/local-sunrise-selection` ను `main` లోకి కలపడం & GitHub Push
 - **బ్రాంచ్ / ఐడీ:** `main` (`ecb7495`, `fix/local-sunrise-selection` నుండి మెర్జ్)
 - **ఏం జరిగింది & ఎందుకు:** స్థానిక తేదీ ఆధారిత Sunrise/Sunset, Vaara, Hora, మరియు Daily Muhurats ఎంపిక సరిదిద్దులను యజమాని పరీక్షించి ఆమోదించిన తర్వాత `main` లోకి Merge చేసి GitHub (`origin`) కు Push చేశాము.

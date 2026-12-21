@@ -123,14 +123,7 @@ pub fn calculate_daily_panchang(
 
 
     // Ayanamsha mode selection
-    let mode = match ayan_mode {
-        1 => AyanamshaMode::Lahiri,
-        3 => AyanamshaMode::Raman,
-        5 => AyanamshaMode::Krishnamurti,
-        27 => AyanamshaMode::TrueCitra,
-        0 => AyanamshaMode::FaganBradley,
-        _ => AyanamshaMode::Lahiri,
-    };
+    let mode = AyanamshaMode::from_i32(ayan_mode);
 
     let sunrise_ms = calculate_sunrise(year, month, day, location);
     if sunrise_ms.is_nan() {

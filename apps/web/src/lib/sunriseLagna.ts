@@ -1,7 +1,7 @@
 import type { City } from "../engine/cities";
 import { computeHouses, computePlanets, type PanchangSnapshot } from "../engine/panchangam";
 import {
-  AYANAMSHA_MODE, beneficCombustionDetail, calculateMuhurthaDoshas, calculatePanchaka,
+  getActiveAyanamshaMode, beneficCombustionDetail, calculateMuhurthaDoshas, calculatePanchaka,
 } from "./doshas";
 import { positionFromBirthRashi, type BalaPerson } from "./bala";
 import type { EclipseEvent } from "./eclipseCatalog";
@@ -103,8 +103,8 @@ export function scanDaytimeLagnas(
   const candidates: LagnaCandidate[] = [];
   for (let time = Math.ceil(windowStart / step) * step; time <= windowEnd; time += step) {
     const jd = asJulianDay(time);
-    const planets = computePlanets(jd, AYANAMSHA_MODE);
-    const { ascendant } = computeHouses(jd, place.latitude, place.longitude, "P", AYANAMSHA_MODE);
+    const planets = computePlanets(jd, getActiveAyanamshaMode());
+    const { ascendant } = computeHouses(jd, place.latitude, place.longitude, "P", getActiveAyanamshaMode());
     const lagna = rashiIndex(ascendant);
     const issues = [
       ...checkBhavas(planets, lagna),
@@ -155,7 +155,7 @@ export function findAscendantTransition(
   for (let i = 0; i < 20; i += 1) {
     const mid = (low + high) / 2;
     const jd = mid / 86_400_000 + 2440587.5;
-    const asc = (computeHouses(jd, place.latitude, place.longitude, "P", AYANAMSHA_MODE).ascendant % 360 + 360) % 360;
+    const asc = (computeHouses(jd, place.latitude, place.longitude, "P", getActiveAyanamshaMode()).ascendant % 360 + 360) % 360;
     const diff = (asc - targetDegree + 540) % 360 - 180;
     if (diff >= 0) high = mid;
     else low = mid;
@@ -173,7 +173,7 @@ export function getDaytimeLagnaSpans(
 
   for (let t = windowStart; t <= windowEnd + step; t += step) {
     const jd = t / 86_400_000 + 2440587.5;
-    const asc = (computeHouses(jd, place.latitude, place.longitude, "P", AYANAMSHA_MODE).ascendant % 360 + 360) % 360;
+    const asc = (computeHouses(jd, place.latitude, place.longitude, "P", getActiveAyanamshaMode()).ascendant % 360 + 360) % 360;
     const sign = Math.floor(asc / 30);
     if (prevSign === null) {
       prevSign = sign;
@@ -275,8 +275,8 @@ export function calculateDaytimeLagnaRanges(
   for (const span of spans) {
     const mid = (span.start + span.end) / 2;
     const jd = asJulianDay(mid);
-    const planets = computePlanets(jd, AYANAMSHA_MODE);
-    const { ascendant } = computeHouses(jd, place.latitude, place.longitude, "P", AYANAMSHA_MODE);
+    const planets = computePlanets(jd, getActiveAyanamshaMode());
+    const { ascendant } = computeHouses(jd, place.latitude, place.longitude, "P", getActiveAyanamshaMode());
     const lagna = span.sign;
     const issues = [
       ...checkBhavas(planets, lagna),

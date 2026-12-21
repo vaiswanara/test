@@ -6,6 +6,10 @@
 
 ## 2026-12-21
 
+### 09:46 IST — [Fixed] Support All 8 Ayanamsha Modes Across Engine & Muhurta Modules
+- **Files:** `engine/src/vedic/panchang.rs`, `engine/src/vedic/graha_yuddha.rs`, `apps/web/src/engine/panchangam.ts`, `apps/web/src/lib/doshas.ts`, `apps/web/src/components/MuhurthaView.tsx`, `apps/web/src/lib/muhurthaFinder.ts`, `apps/web/src/lib/muhurthaScan.ts`, `apps/web/src/lib/sunriseLagna.ts`, `apps/web/src/lib/sunriseMuhurtha.ts`, `apps/web/src/lib/sunriseTimeExclusions.ts`, `apps/web/src/lib/birthSearchConditions.ts`, `apps/web/src/lib/birthTimeSearch.ts`, `apps/web/src/components/SunriseChartPreview.tsx`, `apps/web/tests/ayanamshaModes.test.ts`
+- **Change:** Updated `panchang.rs` and `graha_yuddha.rs` to use `AyanamshaMode::from_i32(ayan_mode)` for all 8 modes (`0, 1, 2, 3, 5, 7, 8, 27`), added a prebuilt-WASM alignment guard in `panchangam.ts` so modes `2/7/8` match consistently in `computePanchang` before WASM rebuild, replaced hardcoded `AYANAMSHA_MODE = 1` in Muhurta modules with `readAppSettings().ayanamsha`, and added unit tests verifying Yukteshwar (`7`) consistency and unchanged Lahiri (`1`) results.
+
 ### 09:28 IST — [Fixed] Align Sunrise, Sunset, Vaara, Hora & Daily Muhurats to Local Calendar Date
 - **Files:** `apps/web/src/lib/localSolar.ts`, `apps/web/src/lib/nityaKarma.ts`, `apps/web/src/lib/panchangaMath.ts`, `apps/web/src/lib/astroClockMath.ts`, `apps/web/src/lib/muhurthaScan.ts`, `apps/web/tests/localSunriseSelection.test.ts`
 - **Change:** Extracted `resolveLocalSolarEvent`, `shiftIsoDate`, `localIsoDate`, and `computeLocalPanchang` into a shared `localSolar.ts` helper so Daily Panchanga, Astro Clock, Hora, and Muhurtha Scan select the sunrise/sunset falling on the local calendar date (fixing off-by-one-day results in Singapore, summer Delhi, and NE India) and align Vaara, Rahu Kalam, Yamaganda, Gulika, and Hora weekday to the local sunrise date without modifying the WASM engine API.

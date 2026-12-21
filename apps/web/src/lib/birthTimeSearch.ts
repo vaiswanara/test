@@ -3,7 +3,7 @@ import { computeBirthPanchanga, computeHouses, computePlanets, type PlanetRow } 
 import { nakshatraAt } from "./astrologyTools";
 import { positionFromBirthRashi } from "./bala";
 import { bisectTime, DAY_MS, localMidnight, shiftIsoDate, signedDegrees, toJulianDay, wrapDegrees } from "./calendarToolMath";
-import { AYANAMSHA_MODE } from "./doshas";
+import { getActiveAyanamshaMode } from "./doshas";
 import { readEclipseEvents, type EclipseEvent } from "./eclipseCatalog";
 import { rashiIndex } from "./format";
 import { calculateGhatiSunrise } from "./ghatiPhala";
@@ -129,13 +129,13 @@ function scanDay(date: string, start: number, end: number, city: City,
   const planetsAt = (ms: number) => {
     let rows = samples.get(ms);
     if (!rows) {
-      rows = computePlanets(toJulianDay(ms), AYANAMSHA_MODE);
+      rows = computePlanets(toJulianDay(ms), getActiveAyanamshaMode());
       samples.set(ms, rows);
     }
     return rows;
   };
   const lagnaAt = (ms: number) => {
-    const { ascendant } = computeHouses(toJulianDay(ms), city.latitude, city.longitude, "W", AYANAMSHA_MODE);
+    const { ascendant } = computeHouses(toJulianDay(ms), city.latitude, city.longitude, "W", getActiveAyanamshaMode());
     if (!Number.isFinite(ascendant)) throw new Error("Lagna is unavailable for this place and time.");
     return rashiIndex(ascendant);
   };
@@ -312,11 +312,11 @@ export function checkDeathTime(date: string, time: string, city: City, overrides
   const conflict = bhavaRuleConflict(conditions.bhavaRules);
   if (conflict) throw new Error(conflict);
   const jd = toJulianDay(instant);
-  const { ascendant } = computeHouses(jd, city.latitude, city.longitude, "W", AYANAMSHA_MODE);
+  const { ascendant } = computeHouses(jd, city.latitude, city.longitude, "W", getActiveAyanamshaMode());
   if (!Number.isFinite(ascendant)) throw new Error("Lagna is unavailable for this place and time.");
   const lagna = rashiIndex(ascendant);
-  const planets = computePlanets(jd, AYANAMSHA_MODE);
-  const panchanga = computeBirthPanchanga(jd, AYANAMSHA_MODE);
+  const planets = computePlanets(jd, getActiveAyanamshaMode());
+  const panchanga = computeBirthPanchanga(jd, getActiveAyanamshaMode());
   const { name: nakshatra, index, pada } = panchanga.nakshatra;
   const tithiIndex = panchanga.tithi.index;
   const vara = sunriseWeekday(date, instant, city);

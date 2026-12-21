@@ -10,7 +10,7 @@ import { finderEventIncludesSecondPerson, MAX_SUNRISE_SEARCH_DAYS, type SunriseE
 import { bhavaRuleConflict, createBhavaEvaluator } from "./sunriseBhavaRules";
 import { customRuleNeedsTime, evaluateCustomRule, readCustomRules,
   type CustomSunriseValues, type FinderCustomRule } from "./sunriseCustomRules";
-import { AYANAMSHA_MODE } from "./doshas";
+import { getActiveAyanamshaMode } from "./doshas";
 import {
   FINDER_MASA_LABEL, resolveFinderConditions,
   type FinderConditionKey, type FinderConditionOverrides, type FinderConditions,
@@ -133,8 +133,8 @@ export function previewFinderCustomRule(
     throw new Error("Choose a time from local sunrise up to sunset.");
   }
   const jd = instant / DAY_MS + 2440587.5;
-  const planets = computePlanets(jd, AYANAMSHA_MODE);
-  const { ascendant } = computeHouses(jd, place.latitude, place.longitude, "P", AYANAMSHA_MODE);
+  const planets = computePlanets(jd, getActiveAyanamshaMode());
+  const { ascendant } = computeHouses(jd, place.latitude, place.longitude, "P", getActiveAyanamshaMode());
   const lagna = rashiIndex(ascendant);
   return evaluateCustomRule(rule, withMuhurthaLagnaValues(values, lagna), createBhavaEvaluator(planets, lagna));
 }

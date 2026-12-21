@@ -1,10 +1,12 @@
 import { computePlanets, type PlanetRow, type PanchangSnapshot, type AyanamshaMode } from "../engine/panchangam";
 import { rashiIndex, formatClock, localToUtc } from "./format";
-import { formatRashiName, PANCHANGA_OPTIONS, type AppSettings, type MuhurthaConditionKey } from "./settings";
+import { formatRashiName, PANCHANGA_OPTIONS, readAppSettings, type AppSettings, type MuhurthaConditionKey } from "./settings";
 import type { EclipseEvent } from "./eclipseCatalog";
 import { calculateNavamshaLongitude } from "./jataka";
 
-export const AYANAMSHA_MODE: AyanamshaMode = 1;
+export function getActiveAyanamshaMode(ayanamsha?: AyanamshaMode): AyanamshaMode {
+  return ayanamsha ?? readAppSettings().ayanamsha ?? 1;
+}
 
 export const MUHURTHA_NAMES = [
   { name: "Rudra", quality: "Bad" },
@@ -103,7 +105,7 @@ export function calculateVarjyamWindows(jd: number, epochMs: number, moonLongitu
   const nakshatraIndex = Math.floor((((moonLongitude % 360) + 360) % 360) / nakshatraSize);
   const startOffsetGhatis = nakshatraIndex === 18 ? [20, 56] : [VARJYAM_GHATIS[nakshatraIndex]];
   const moonAtOffset = (offsetMinutes: number) => {
-    const rows = computePlanets(jd + offsetMinutes / 1440, AYANAMSHA_MODE);
+    const rows = computePlanets(jd + offsetMinutes / 1440, getActiveAyanamshaMode());
     const longitude = rows.find((planet) => planet.name === "Moon")?.longitude ?? moonLongitude;
     const estimated = moonLongitude + (offsetMinutes / 60) * 0.55;
     return longitude + 360 * Math.round((estimated - longitude) / 360);
@@ -150,7 +152,7 @@ export function findSankrantiWindow(jd: number, selectedMs: number, sunLongitude
     if (direction > 0 && target <= sunLongitude) target += 360;
     if (Math.abs(target - sunLongitude) > 0.4) continue;
     const sunAtOffset = (minutes: number) => {
-      const longitude = computePlanets(jd + minutes / 1440, AYANAMSHA_MODE).find((planet) => planet.name === "Sun")?.longitude ?? sunLongitude;
+      const longitude = computePlanets(jd + minutes / 1440, getActiveAyanamshaMode()).find((planet) => planet.name === "Sun")?.longitude ?? sunLongitude;
       const expected = sunLongitude + (minutes / 60) * 0.0417;
       return longitude + 360 * Math.round((expected - longitude) / 360);
     };
