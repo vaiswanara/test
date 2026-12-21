@@ -14,6 +14,10 @@
 
 ## 2026-12-21
 
+### 12:12 IST — MILESTONE (`tag`): `v1.1.0` వెర్షన్ ట్యాగ్ & వెర్షన్ ఫైళ్ల సమన్వయం
+- **బ్రాంచ్ / ఐడీ:** `main` (`v1.1.0`)
+- **ఏం జరిగింది & ఎందుకు:** యజమాని అనుమతితో `package.json`, `apps/web/package.json`, మరియు `apps/web/app-version.json` లను `1.1.0` కు సమన్వయం చేసి సేవ్ చేశాము, మరియు `v1.1.0` స్థిరమైన వెర్షన్ ట్యాగ్‌ను సృష్టించి `main` + `v1.1.0` లను GitHub (`origin`) కు Push చేశాము.
+
 ### 12:07 IST — COMBINE (`merge`): `fix/whatsnew-mobile-overflow` ను `main` లోకి కలపడం
 - **బ్రాంచ్ / ఐడీ:** `main` (`878f3c0`, `fix/whatsnew-mobile-overflow` నుండి మెర్జ్)
 - **ఏం జరిగింది & ఎందుకు:** మొబైల్ What's New మోడల్‌లో అడ్డంగా text overflow అయ్యే సమస్య సరిదిద్దును యజమాని ఆమోదించిన తర్వాత `main` లోకి Merge చేశాము (`fix/ios-print-preview` అంతకుముందే `main` లోకి merge అయింది).

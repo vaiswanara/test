@@ -6,6 +6,10 @@
 
 ## 2026-12-21
 
+### 12:12 IST — [Modified] Bump Release Version to `v1.1.0`
+- **Files:** `package.json`, `apps/web/package.json`, `apps/web/app-version.json`
+- **Change:** Synchronized root, web package, and app display versions to `1.1.0` ahead of creating the `v1.1.0` release tag on `main`.
+
 ### 12:05 IST — [Fixed] Prevent Horizontal Text Overflow in What's New Modal on Mobile
 - **Files:** `apps/web/src/styles/whatsNewModal.css`
 - **Change:** Constrained CSS grid tracks in `.whats-new-body`, `.whats-new-day-group`, `.whats-new-entry-list`, and `.whats-new-entry` with `grid-template-columns: minmax(0, 1fr); min-width: 0;`, added `overflow-x: hidden` on `.whats-new-body`, and enabled `overflow-wrap: anywhere` on `.whats-new-entry-title` and `.whats-new-entry-summary` so long identifiers/paths wrap cleanly without horizontal scrolling.
